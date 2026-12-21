@@ -10,7 +10,7 @@ KDE's StatusNotifierWatcher service is.
 
 ## Status
 v0.3.2: icons, tooltips, clicks, menus, `^` overflow with hide/show. v0.3 passed on the panel.
-To confirm (0.3.2): panel grows with new icons (0.3.1 fix); overflow flyout was tiny with invisible icons, now sized from hidden count.
+Panel and flyout sizing fixed and confirmed.
 
 ## Next
 1. Drag to reorder icons (save the order in plasmoid config, like hiddenIds)
