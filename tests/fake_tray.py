@@ -36,7 +36,7 @@ class Item(dbus.service.Object):
     @dbus.service.method(dbus.PROPERTIES_IFACE, in_signature="s", out_signature="a{sv}")
     def GetAll(self, iface):
         pixel = dbus.Array([dbus.Byte(255)] * 16, signature="y")
-        return {"Title": "Fake app", "Status": "Active", "IconName": "", "Menu": dbus.ObjectPath("/Menu"),
+        return {"Title": "Fake app", "Id": "fake", "Status": "Active", "IconName": "", "Menu": dbus.ObjectPath("/Menu"),
                 "IconPixmap": dbus.Array([(2, 2, pixel)], signature="(iiay)")}
     @dbus.service.method(ITEM, in_signature="ii")
     def Activate(self, x, y): clicked.append((x, y))

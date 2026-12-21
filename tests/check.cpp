@@ -8,19 +8,26 @@ int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
     TrayModel tray;
+    QString picked;
+    QObject::connect(&tray, &TrayModel::extraTriggered, [&](const QString &id) { picked = id; });
     QTimer::singleShot(500, &app, [&] {
         tray.activate(0, 3, 4, nullptr);
-        tray.showMenu(0, 0, 0, nullptr);
+        tray.showMenu(0, 0, 0, nullptr, "Hide icon");
     });
     QTimer::singleShot(1500, &app, [&] {
         auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
         const auto actions = menu ? menu->actions() : QList<QAction *>();
-        if (actions.size() != 3 || actions[0]->text() != "&Quit" || !actions[1]->isSeparator()
+        if (actions.size() != 5 || actions[0]->text() != "&Quit" || !actions[1]->isSeparator()
             || !actions[2]->menu() || actions[2]->menu()->actions().size() != 1) {
             app.exit(1);
             return;
         }
         actions[0]->trigger();
+        actions[4]->trigger();
+        if (picked != "fake") {
+            app.exit(1);
+            return;
+        }
         QTimer::singleShot(300, &app, &QApplication::quit);
     });
     return app.exec();

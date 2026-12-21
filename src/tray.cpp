@@ -9,6 +9,8 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDirIterator>
+#include <QDBusConnectionInterface>
+#include <QFile>
 #include <QFileInfo>
 #include <QImage>
 #include <QMenu>
@@ -181,6 +183,13 @@ void TrayItem::refresh()
 
         menuPath = p.value("Menu").value<QDBusObjectPath>().path();
         menuOnly = p.value("ItemIsMenu").toBool();
+        appId = p.value("Id").toString();
+        if (appId.startsWith("chrome_status_icon")) { // every Electron app reuses this id
+            const uint pid = QDBusConnection::sessionBus().interface()->servicePid(service);
+            QFile comm(QStringLiteral("/proc/%1/comm").arg(pid));
+            if (comm.open(QIODevice::ReadOnly)) // shortcut: Flatpak apps share a proxy name here
+                appId += ':' + QString::fromUtf8(comm.readAll()).trimmed();
+        }
         label = p.value("Title").toString();
         detail.clear();
         const QVariant tip = p.value("ToolTip");
@@ -300,36 +309,37 @@ QVariant TrayModel::data(const QModelIndex &index, int role) const
     case IconRole: return item->icon;
     case LabelRole: return item->label;
     case DetailRole: return item->detail;
+    case AppIdRole: return item->appId;
     }
     return {};
 }
 
 QHash<int, QByteArray> TrayModel::roleNames() const
 {
-    return {{IconRole, "iconSource"}, {LabelRole, "label"}, {DetailRole, "detail"}};
+    return {{IconRole, "iconSource"}, {LabelRole, "label"}, {DetailRole, "detail"}, {AppIdRole, "appId"}};
 }
 
-void TrayModel::activate(int row, int x, int y, QWindow *parent)
+void TrayModel::activate(int row, int x, int y, QWindow *parent, const QString &extra)
 {
     if (row < 0 || row >= items.size())
         return;
     TrayItem *item = items[row];
     if (item->menuOnly) {
-        showMenu(row, x, y, parent);
+        showMenu(row, x, y, parent, extra);
         return;
     }
     auto msg = QDBusMessage::createMethodCall(item->service, item->path, ITEM, "Activate");
     msg << x << y;
     QPointer<TrayItem> guard(item);
     QPointer<QWindow> window(parent);
-    asyncCall(this, msg, [this, guard, window, x, y](const QDBusMessage &reply) {
+    asyncCall(this, msg, [this, guard, window, x, y, extra](const QDBusMessage &reply) {
         // Some apps only offer a menu and have no Activate at all.
         if (reply.type() == QDBusMessage::ErrorMessage && guard)
-            showMenu(items.indexOf(guard), x, y, window);
+            showMenu(items.indexOf(guard), x, y, window, extra);
     });
 }
 
-void TrayModel::showMenu(int row, int x, int y, QWindow *parent)
+void TrayModel::showMenu(int row, int x, int y, QWindow *parent, const QString &extra)
 {
     if (row < 0 || row >= items.size() || !qobject_cast<QApplication *>(qApp))
         return;
@@ -346,14 +356,18 @@ void TrayModel::showMenu(int row, int x, int y, QWindow *parent)
     auto get = QDBusMessage::createMethodCall(service, path, MENU, "GetLayout");
     get << 0 << -1 << QStringList();
     QPointer<QWindow> window(parent);
-    asyncCall(this, get, [service, path, window, x, y](const QDBusMessage &reply) {
-        if (reply.type() == QDBusMessage::ErrorMessage || reply.arguments().size() < 2) {
-            qWarning() << "tray: menu failed:" << reply.errorMessage();
-            return;
-        }
+    asyncCall(this, get, [this, service, path, window, x, y, extra, appId = item->appId](const QDBusMessage &reply) {
         auto *menu = new QMenu;
         menu->setAttribute(Qt::WA_DeleteOnClose);
-        fillMenu(menu, reply.arguments().at(1).value<QDBusArgument>(), service, path, 0);
+        if (reply.type() == QDBusMessage::ErrorMessage || reply.arguments().size() < 2)
+            qWarning() << "tray: menu failed:" << reply.errorMessage();
+        else
+            fillMenu(menu, reply.arguments().at(1).value<QDBusArgument>(), service, path, 0);
+        if (!extra.isEmpty()) {
+            menu->addSeparator();
+            connect(menu->addAction(extra), &QAction::triggered, this,
+                    [this, appId] { emit extraTriggered(appId); });
+        }
         if (menu->isEmpty()) {
             delete menu;
             return;
