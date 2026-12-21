@@ -2,6 +2,7 @@
 #include <QAbstractListModel>
 #include <QDBusServiceWatcher>
 #include <QVariant>
+#include <QWindow>
 #include <qqmlregistration.h>
 
 // One app's tray icon (a StatusNotifierItem on D-Bus).
@@ -12,7 +13,8 @@ public:
     const QString id;            // string the watcher gave us
     QString service, path;
     QVariant icon;               // icon name, file path or QImage
-    QString label, detail;
+    QString label, detail, menuPath;
+    bool menuOnly = false;
     void call(const QString &method, int x, int y);
 public slots:
     void refresh();
@@ -29,7 +31,8 @@ public:
     int rowCount(const QModelIndex &parent = {}) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
-    Q_INVOKABLE void activate(int row, int x, int y);
+    Q_INVOKABLE void activate(int row, int x, int y, QWindow *parent);
+    Q_INVOKABLE void showMenu(int row, int x, int y, QWindow *parent);
     Q_INVOKABLE void secondaryActivate(int row, int x, int y);
 private slots:
     void add(const QString &id);

@@ -1,19 +1,93 @@
 #include "tray.h"
+#include <QApplication>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDBusArgument>
 #include <QDBusConnection>
+#include <QDBusObjectPath>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QImage>
+#include <QMenu>
+#include <QPixmap>
+#include <QPointer>
 #include <QtEndian>
+#include <memory>
 
 static const QString WATCHER = QStringLiteral("org.kde.StatusNotifierWatcher");
 static const QString WATCHER_PATH = QStringLiteral("/StatusNotifierWatcher");
 static const QString ITEM = QStringLiteral("org.kde.StatusNotifierItem");
 static const QString PROPS = QStringLiteral("org.freedesktop.DBus.Properties");
+static const QString MENU = QStringLiteral("com.canonical.dbusmenu");
+
+// One menu entry as apps send it: (ia{sv}av), children nested inside variants.
+static void fillMenu(QMenu *menu, const QDBusArgument &node, const QString &service,
+                     const QString &path, int depth)
+{
+    int id = 0;
+    QVariantMap props;
+    QList<QDBusArgument> children;
+    node.beginStructure();
+    node >> id >> props;
+    node.beginArray();
+    while (!node.atEnd()) {
+        QDBusVariant child;
+        node >> child;
+        children << child.variant().value<QDBusArgument>();
+    }
+    node.endArray();
+    node.endStructure();
+
+    for (const QDBusArgument &arg : children) {
+        if (depth > 8) // data from another app: don't recurse forever
+            return;
+        // Peek at this child's id and properties (reading a copy leaves arg untouched).
+        const QDBusArgument peek = arg;
+        int childId = 0;
+        QVariantMap p;
+        peek.beginStructure();
+        peek >> childId >> p;
+
+        if (!p.value("visible", true).toBool())
+            continue;
+        if (p.value("type").toString() == QLatin1String("separator")) {
+            menu->addSeparator();
+            continue;
+        }
+        // dbusmenu marks shortcut letters with "_", Qt uses "&".
+        QString label = p.value("label").toString().replace("&", "&&");
+        label.replace("__", QChar(1)).replace('_', '&').replace(QChar(1), '_');
+
+        QIcon icon = QIcon::fromTheme(p.value("icon-name").toString());
+        QPixmap png;
+        if (png.loadFromData(p.value("icon-data").toByteArray()))
+            icon = QIcon(png);
+
+        const bool enabled = p.value("enabled", true).toBool();
+        if (p.value("children-display").toString() == QLatin1String("submenu")) {
+            QMenu *sub = menu->addMenu(icon, label);
+            sub->setEnabled(enabled);
+            // shortcut: submenus an app only fills on open stay empty; send AboutToShow per submenu if one does.
+            fillMenu(sub, arg, service, path, depth + 1);
+            continue;
+        }
+        QAction *action = menu->addAction(icon, label);
+        action->setEnabled(enabled);
+        if (!p.value("toggle-type").toString().isEmpty()) {
+            action->setCheckable(true);
+            action->setChecked(p.value("toggle-state").toInt() == 1);
+        }
+        QObject::connect(action, &QAction::triggered, menu, [service, path, childId] {
+            auto msg = QDBusMessage::createMethodCall(service, path, MENU, "Event");
+            msg << childId << QStringLiteral("clicked") << QVariant::fromValue(QDBusVariant(QString()))
+                << uint(QDateTime::currentSecsSinceEpoch());
+            QDBusConnection::sessionBus().asyncCall(msg);
+        });
+    }
+}
 
 template <typename F>
 static void asyncCall(QObject *owner, const QDBusMessage &msg, F done)
@@ -105,6 +179,8 @@ void TrayItem::refresh()
         else
             icon = image;
 
+        menuPath = p.value("Menu").value<QDBusObjectPath>().path();
+        menuOnly = p.value("ItemIsMenu").toBool();
         label = p.value("Title").toString();
         detail.clear();
         const QVariant tip = p.value("ToolTip");
@@ -233,10 +309,61 @@ QHash<int, QByteArray> TrayModel::roleNames() const
     return {{IconRole, "iconSource"}, {LabelRole, "label"}, {DetailRole, "detail"}};
 }
 
-void TrayModel::activate(int row, int x, int y)
+void TrayModel::activate(int row, int x, int y, QWindow *parent)
 {
-    if (row >= 0 && row < items.size())
-        items[row]->call("Activate", x, y);
+    if (row < 0 || row >= items.size())
+        return;
+    TrayItem *item = items[row];
+    if (item->menuOnly) {
+        showMenu(row, x, y, parent);
+        return;
+    }
+    auto msg = QDBusMessage::createMethodCall(item->service, item->path, ITEM, "Activate");
+    msg << x << y;
+    QPointer<TrayItem> guard(item);
+    QPointer<QWindow> window(parent);
+    asyncCall(this, msg, [this, guard, window, x, y](const QDBusMessage &reply) {
+        // Some apps only offer a menu and have no Activate at all.
+        if (reply.type() == QDBusMessage::ErrorMessage && guard)
+            showMenu(items.indexOf(guard), x, y, window);
+    });
+}
+
+void TrayModel::showMenu(int row, int x, int y, QWindow *parent)
+{
+    if (row < 0 || row >= items.size() || !qobject_cast<QApplication *>(qApp))
+        return;
+    TrayItem *item = items[row];
+    const QString service = item->service, path = item->menuPath;
+    if (path.isEmpty() || path == QLatin1String("/NO_DBUSMENU")) {
+        item->call("ContextMenu", x, y); // the app draws its own
+        return;
+    }
+    auto about = QDBusMessage::createMethodCall(service, path, MENU, "AboutToShow");
+    about << 0;
+    QDBusConnection::sessionBus().asyncCall(about);
+
+    auto get = QDBusMessage::createMethodCall(service, path, MENU, "GetLayout");
+    get << 0 << -1 << QStringList();
+    QPointer<QWindow> window(parent);
+    asyncCall(this, get, [service, path, window, x, y](const QDBusMessage &reply) {
+        if (reply.type() == QDBusMessage::ErrorMessage || reply.arguments().size() < 2) {
+            qWarning() << "tray: menu failed:" << reply.errorMessage();
+            return;
+        }
+        auto *menu = new QMenu;
+        menu->setAttribute(Qt::WA_DeleteOnClose);
+        fillMenu(menu, reply.arguments().at(1).value<QDBusArgument>(), service, path, 0);
+        if (menu->isEmpty()) {
+            delete menu;
+            return;
+        }
+        if (window) { // Wayland needs to know which window the popup belongs to
+            menu->winId();
+            menu->windowHandle()->setTransientParent(window);
+        }
+        menu->popup(QPoint(x, y));
+    });
 }
 
 void TrayModel::secondaryActivate(int row, int x, int y)

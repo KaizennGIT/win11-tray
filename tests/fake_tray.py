@@ -1,6 +1,6 @@
 """Self-check, run with: dbus-run-session python3 tests/fake_tray.py
-Fakes KDE's watcher and one app icon, then runs check.qml against the built plugin."""
-import os, shutil, subprocess, sys
+Fakes KDE's watcher and one app icon, then runs the built check program."""
+import os, subprocess, sys
 import dbus, dbus.service
 from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
@@ -9,7 +9,21 @@ DBusGMainLoop(set_as_default=True)
 bus = dbus.SessionBus()
 ITEM = "org.kde.StatusNotifierItem"
 WATCHER = "org.kde.StatusNotifierWatcher"
-clicked = []
+clicked, events = [], []
+
+def node(i, props, children=()):
+    return dbus.Struct((dbus.Int32(i), dbus.Dictionary(props, signature="sv"),
+                        dbus.Array(children, signature="v")), signature="ia{sv}av", variant_level=1)
+
+class Menu(dbus.service.Object):
+    @dbus.service.method("com.canonical.dbusmenu", in_signature="i", out_signature="b")
+    def AboutToShow(self, i): return False
+    @dbus.service.method("com.canonical.dbusmenu", in_signature="iias", out_signature="u(ia{sv}av)")
+    def GetLayout(self, parent, depth, names):
+        sub = node(3, {"label": "More", "children-display": "submenu"}, [node(4, {"label": "Deep"})])
+        return 1, node(0, {}, [node(1, {"label": "_Quit"}), node(2, {"type": "separator"}), sub])
+    @dbus.service.method("com.canonical.dbusmenu", in_signature="isvu")
+    def Event(self, i, name, data, stamp): events.append((int(i), str(name)))
 
 class Watcher(dbus.service.Object):
     @dbus.service.method(WATCHER, in_signature="s")
@@ -22,22 +36,21 @@ class Item(dbus.service.Object):
     @dbus.service.method(dbus.PROPERTIES_IFACE, in_signature="s", out_signature="a{sv}")
     def GetAll(self, iface):
         pixel = dbus.Array([dbus.Byte(255)] * 16, signature="y")
-        return {"Title": "Fake app", "Status": "Active", "IconName": "",
+        return {"Title": "Fake app", "Status": "Active", "IconName": "", "Menu": dbus.ObjectPath("/Menu"),
                 "IconPixmap": dbus.Array([(2, 2, pixel)], signature="(iiay)")}
     @dbus.service.method(ITEM, in_signature="ii")
     def Activate(self, x, y): clicked.append((x, y))
 
 keep = [dbus.service.BusName(WATCHER, bus), Watcher(bus, "/StatusNotifierWatcher"),
-        Item(bus, "/StatusNotifierItem")]
-qml = shutil.which("qml-qt6") or shutil.which("qml6") or "/usr/lib/qt6/bin/qml"
+        Item(bus, "/StatusNotifierItem"), Menu(bus, "/Menu")]
 here = os.path.dirname(os.path.abspath(__file__))
 env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
-proc = subprocess.Popen([qml, "-I", here + "/../build/qml", here + "/check.qml"], env=env)
+proc = subprocess.Popen([here + "/../build/traycheck"], env=env)
 loop = GLib.MainLoop()
 GLib.timeout_add(100, lambda: proc.poll() is None or loop.quit())
 GLib.timeout_add_seconds(10, loop.quit)
 loop.run()
-ok = proc.poll() == 0 and clicked == [(3, 4)]
+ok = proc.poll() == 0 and clicked == [(3, 4)] and events == [(1, "clicked")]
 proc.kill()
 print("PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)
