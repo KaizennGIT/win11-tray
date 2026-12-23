@@ -11,10 +11,15 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**v0.5.0** (NOT yet confirmed on the real desktop): Quick Settings button + panel with one tile, the
-volume slider (`src/volume.cpp`, `package/contents/ui/QuickSettings.qml`). Needs
-`sudo dnf install 'cmake(KF6PulseAudioQt)'`. Backend passes `tests/volume.sh`; the QML has never been run.
-Next: confirm placement/slider on Wayland, then the next tile.
+**v0.6.1**: fixes the panel not shrinking (NOT yet confirmed). In a PlasmaCore.Dialog, bind
+`Layout.min/max` to your own wanted size, never to the item's `width`/`height`.
+
+**v0.6.0** (all else confirmed on the real desktop): arrow next to the volume slider opens an output
+device list; clicking sets the default. Outputs only: no ports, no mic, no moving of pinned streams.
+Backend passes `tests/volume.sh`; the new QML has never been run.
+
+**v0.5.0** (confirmed): Quick Settings button + panel with the volume slider. Build needs
+`sudo dnf install 'cmake(KF6PulseAudioQt)'`.
 
 **v0.4.1** (pushed after 0.4.0): flyout empty-state hint now says "Drag an icon here to hide it".
 Light/dark reviewed by reading the code: hover, drop outline, chevron and hint all use Plasma theme

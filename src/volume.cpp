@@ -35,6 +35,25 @@ void Volume::attach()
     emit changed();
 }
 
+QVariantList Volume::outputs() const
+{
+    QVariantList list;
+    for (Sink *s : Context::instance()->sinks())
+        list << QVariantMap{{"name", s->name()}, {"label", s->description()}, {"current", s == sink}};
+    return list;
+}
+
+void Volume::setOutput(const QString &name)
+{
+    // Looked up by name: the device in a clicked row may be gone by now.
+    for (Sink *s : Context::instance()->sinks()) {
+        if (s->name() == name) {
+            s->setDefault(true);
+            return;
+        }
+    }
+}
+
 int Volume::percent() const
 {
     return sink ? qRound(sink->volume() * 100.0 / normalVolume()) : 0;

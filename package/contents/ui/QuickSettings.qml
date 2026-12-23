@@ -9,6 +9,7 @@ import io.github.kaizenngit.tray
 PlasmaComponents.ToolButton {
     id: button
     property bool wasOpen: false
+    property bool showOutputs: false
 
     readonly property string volumeIcon: !volume.available || volume.muted || volume.percent === 0 ? "audio-volume-muted"
         : volume.percent < 34 ? "audio-volume-low"
@@ -28,14 +29,18 @@ PlasmaComponents.ToolButton {
         location: Plasmoid.location
         type: PlasmaCore.Dialog.PopupMenu
         hideOnWindowDeactivate: true
+        onVisibleChanged: if (!visible) button.showOutputs = false
 
         mainItem: Item {
+            // The Dialog writes to width/height itself, so never bind the limits to them:
+            // they would lock at the tallest size and the panel could not shrink.
+            readonly property int wantedHeight: content.implicitHeight + 24
             width: 360
-            height: content.implicitHeight + 24
-            Layout.minimumWidth: width
-            Layout.maximumWidth: width
-            Layout.minimumHeight: height
-            Layout.maximumHeight: height
+            height: wantedHeight
+            Layout.minimumWidth: 360
+            Layout.maximumWidth: 360
+            Layout.minimumHeight: wantedHeight
+            Layout.maximumHeight: wantedHeight
 
             ColumnLayout {
                 id: content
@@ -69,6 +74,11 @@ PlasmaComponents.ToolButton {
                         horizontalAlignment: Text.AlignRight
                         text: volume.percent + "%"
                     }
+                    PlasmaComponents.ToolButton {
+                        icon.name: button.showOutputs ? "arrow-up" : "arrow-down"
+                        onClicked: button.showOutputs = !button.showOutputs
+                        Accessible.name: "Choose output device"
+                    }
 
                     // Follow outside changes, but never fight the user's finger.
                     Binding {
@@ -77,6 +87,18 @@ PlasmaComponents.ToolButton {
                         value: volume.percent
                         when: !slider.pressed
                         restoreMode: Binding.RestoreNone
+                    }
+                }
+
+                Repeater {
+                    model: button.showOutputs ? volume.outputs : []
+                    delegate: PlasmaComponents.ItemDelegate {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        text: modelData.label
+                        icon.name: modelData.current ? "checkmark" : "audio-card"
+                        highlighted: modelData.current
+                        onClicked: volume.setOutput(modelData.name)
                     }
                 }
             }
