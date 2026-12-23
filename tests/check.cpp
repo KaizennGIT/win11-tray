@@ -28,6 +28,18 @@ int main(int argc, char **argv)
             app.exit(1);
             return;
         }
+        // Saved order is applied, and a closed app keeps its place when a drag is saved.
+        tray.setOrder({"second", "closed", "fake"});
+        if (tray.appIds() != QStringList{"second", "fake"}) {
+            app.exit(1);
+            return;
+        }
+        tray.move(0, 1);
+        tray.commitOrder();
+        if (tray.order() != QStringList{"fake", "second", "closed"}) {
+            app.exit(1);
+            return;
+        }
         QTimer::singleShot(300, &app, &QApplication::quit);
     });
     return app.exec();

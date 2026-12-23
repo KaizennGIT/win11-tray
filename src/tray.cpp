@@ -266,8 +266,15 @@ void TrayModel::add(const QString &id)
     auto *item = new TrayItem(id, this);
     connect(item, &TrayItem::changed, this, [this, item] {
         const int row = items.indexOf(item);
-        if (row >= 0)
-            emit dataChanged(index(row), index(row));
+        if (row < 0)
+            return;
+        emit dataChanged(index(row), index(row));
+        // Only re-sort when the id is new, so an icon update can't undo a drag in progress.
+        if (item->placedId != item->appId) {
+            item->placedId = item->appId;
+            applyOrder();
+            emit appIdsChanged();
+        }
     });
     beginInsertRows({}, items.size(), items.size());
     items.append(item);
@@ -282,6 +289,7 @@ void TrayModel::remove(const QString &id)
         beginRemoveRows({}, row, row);
         items.takeAt(row)->deleteLater();
         endRemoveRows();
+        emit appIdsChanged();
         return;
     }
 }
@@ -293,6 +301,74 @@ void TrayModel::clear()
         item->deleteLater();
     items.clear();
     endResetModel();
+    emit appIdsChanged();
+}
+
+void TrayModel::move(int from, int to)
+{
+    if (from < 0 || to < 0 || from >= items.size() || to >= items.size() || from == to)
+        return;
+    // Qt counts the destination as "insert before this row", hence the +1 going down.
+    beginMoveRows({}, from, from, {}, to > from ? to + 1 : to);
+    items.move(from, to);
+    endMoveRows();
+}
+
+int TrayModel::rowOf(const QString &appId) const
+{
+    for (int i = 0; i < items.size(); ++i)
+        if (!appId.isEmpty() && items[i]->appId == appId)
+            return i;
+    return -1;
+}
+
+QStringList TrayModel::appIds() const
+{
+    QStringList ids;
+    for (const TrayItem *item : items)
+        if (!item->appId.isEmpty())
+            ids << item->appId;
+    return ids;
+}
+
+void TrayModel::setOrder(const QStringList &order)
+{
+    if (order == savedOrder)
+        return;
+    savedOrder = order;
+    applyOrder();
+    emit orderChanged();
+}
+
+void TrayModel::commitOrder()
+{
+    QStringList merged = appIds();
+    merged.removeDuplicates();
+    // Closed apps aren't on screen: keep each one right after the neighbour it followed.
+    int after = -1;
+    for (const QString &id : std::as_const(savedOrder)) {
+        const int at = merged.indexOf(id);
+        if (at >= 0)
+            after = at;
+        else
+            merged.insert(++after, id);
+    }
+    setOrder(merged);
+}
+
+// Saved apps first, in saved order; everything else keeps its arrival order behind them.
+void TrayModel::applyOrder()
+{
+    const auto rank = [this](const TrayItem *item) {
+        const int at = savedOrder.indexOf(item->appId);
+        return at < 0 ? savedOrder.size() : at;
+    };
+    for (int i = 1; i < items.size(); ++i) {
+        int to = i;
+        while (to > 0 && rank(items[to - 1]) > rank(items[i]))
+            --to;
+        move(i, to);
+    }
 }
 
 int TrayModel::rowCount(const QModelIndex &parent) const

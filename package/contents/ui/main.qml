@@ -12,15 +12,66 @@ PlasmoidItem {
 
     // One model shared by the panel row and the overflow flyout.
     readonly property TrayModel trayModel: TrayModel {
-        onExtraTriggered: appId => {
-            const list = Array.from(Plasmoid.configuration.hiddenIds);
-            const at = list.indexOf(appId);
-            if (at < 0)
-                list.push(appId);
-            else
-                list.splice(at, 1);
-            Plasmoid.configuration.hiddenIds = list;
+        order: Plasmoid.configuration.itemOrder
+        onOrderChanged: Plasmoid.configuration.itemOrder = order
+        onExtraTriggered: appId => root.setHidden(appId, Plasmoid.configuration.hiddenIds.indexOf(appId) < 0)
+    }
+
+    property bool dragging: false
+
+    // The system drag belongs to this long-lived item, not to an icon: if an app quits
+    // mid-drag its icon is deleted, and a deleted drag source crashed Qt.
+    Item {
+        id: dragSource
+        Drag.dragType: Drag.Automatic // a real system drag, so it can cross into the flyout window
+        Drag.supportedActions: Qt.MoveAction
+        Drag.hotSpot: Qt.point(8, 8)
+        Drag.onDragFinished: {
+            root.dragging = false;
+            root.trayModel.commitOrder();
         }
+    }
+
+    function startDrag(appId, image) {
+        if (dragging)
+            return;
+        draggedId = appId;
+        dragging = true;
+        dragSource.Drag.mimeData = { "application/x-win11tray": appId };
+        dragSource.Drag.imageSource = image;
+        dragSource.Drag.active = true; // assigned, not bound: a binding restarted the drag
+    }
+
+    function setHidden(appId, hidden) {
+        const list = Array.from(Plasmoid.configuration.hiddenIds);
+        const at = list.indexOf(appId);
+        if (!appId || (at >= 0) === hidden)
+            return;
+        if (hidden)
+            list.push(appId);
+        else
+            list.splice(at, 1);
+        Plasmoid.configuration.hiddenIds = list;
+    }
+
+    // The icon being dragged. Recorded at drag start because Qt's own view of it (drag.source,
+    // the mime data) changed mid-drag once icons shuffled, and can't be relied on across windows.
+    property string draggedId: ""
+
+    function dragId() {
+        return dragging && trayModel.rowOf(draggedId) >= 0 ? draggedId : "";
+    }
+
+    function inFlyout(id) {
+        return Plasmoid.configuration.hiddenIds.indexOf(id) >= 0;
+    }
+
+    // before = row of the icon dropped on, or -1. Moves within one side already happened live.
+    function dropIcon(id, hide, before) {
+        const from = trayModel.rowOf(id);
+        if (before >= 0 && inFlyout(id) !== hide)
+            trayModel.move(from, from < before ? before - 1 : before);
+        setHidden(id, hide);
     }
 
     fullRepresentation: RowLayout {
@@ -37,11 +88,30 @@ PlasmoidItem {
             Layout.preferredWidth: 24
             onPressed: wasOpen = overflow.visible
             onClicked: overflow.visible = !wasOpen
+
+            // Drag over ^ opens the flyout; dropping on ^ hides. With nothing left on
+            // the taskbar it is the only target there, so then it brings an icon back.
+            DropArea {
+                anchors.fill: parent
+                keys: ["application/x-win11tray"]
+                onEntered: drag => {
+                    if (root.dragId())
+                        overflow.visible = true;
+                }
+                onDropped: drop => {
+                    const id = root.dragId();
+                    if (id)
+                        root.dropIcon(id, !(root.inFlyout(id) && flyout.count === root.trayModel.appIds.length), -1);
+                }
+            }
         }
 
         Repeater {
             model: root.trayModel
-            delegate: TrayIcon { tray: root.trayModel }
+            delegate: TrayIcon {
+                tray: root.trayModel
+                shell: root
+            }
         }
 
         PlasmaCore.Dialog {
@@ -49,13 +119,14 @@ PlasmoidItem {
             visualParent: chevron
             location: Plasmoid.location
             type: PlasmaCore.Dialog.PopupMenu
-            hideOnWindowDeactivate: true
+            hideOnWindowDeactivate: !root.dragging // closing mid-drag would lose the target
 
             // Size comes from the hidden-icon count, not from the contents, so it
             // can be worked out while the flyout is still closed.
             mainItem: Item {
                 id: flyout
-                readonly property int count: Plasmoid.configuration.hiddenIds.length
+                // Count running apps only; hiddenIds also remembers closed ones.
+                readonly property int count: root.trayModel.appIds.filter(id => Plasmoid.configuration.hiddenIds.indexOf(id) >= 0).length
                 readonly property int rows: Math.max(1, Math.ceil(count / 5))
                 readonly property int fixedWidth: 156
                 readonly property int fixedHeight: rows * 34 + 6
@@ -67,6 +138,17 @@ PlasmoidItem {
                 Layout.minimumHeight: fixedHeight
                 Layout.maximumHeight: fixedHeight
 
+                // Empty flyout space; the icons' own drop areas sit on top of this.
+                DropArea {
+                    anchors.fill: parent
+                    keys: ["application/x-win11tray"]
+                    onDropped: drop => {
+                        const id = root.dragId();
+                        if (id)
+                            root.dropIcon(id, true, -1);
+                    }
+                }
+
                 Grid {
                     x: 4
                     y: 4
@@ -76,6 +158,7 @@ PlasmoidItem {
                         model: root.trayModel
                         delegate: TrayIcon {
                             tray: root.trayModel
+                            shell: root
                             inOverflow: true
                         }
                     }

@@ -30,19 +30,23 @@ class Watcher(dbus.service.Object):
     def RegisterStatusNotifierHost(self, name): pass
     @dbus.service.method(dbus.PROPERTIES_IFACE, in_signature="ss", out_signature="v")
     def Get(self, iface, prop):
-        return dbus.Array([bus.get_unique_name() + "/StatusNotifierItem"], signature="s")
+        me = bus.get_unique_name()
+        return dbus.Array([me + "/StatusNotifierItem", me + "/Second"], signature="s")
 
 class Item(dbus.service.Object):
+    app_id = "fake"
     @dbus.service.method(dbus.PROPERTIES_IFACE, in_signature="s", out_signature="a{sv}")
     def GetAll(self, iface):
         pixel = dbus.Array([dbus.Byte(255)] * 16, signature="y")
-        return {"Title": "Fake app", "Id": "fake", "Status": "Active", "IconName": "", "Menu": dbus.ObjectPath("/Menu"),
+        return {"Title": "Fake app", "Id": self.app_id, "Status": "Active", "IconName": "", "Menu": dbus.ObjectPath("/Menu"),
                 "IconPixmap": dbus.Array([(2, 2, pixel)], signature="(iiay)")}
     @dbus.service.method(ITEM, in_signature="ii")
     def Activate(self, x, y): clicked.append((x, y))
 
 keep = [dbus.service.BusName(WATCHER, bus), Watcher(bus, "/StatusNotifierWatcher"),
         Item(bus, "/StatusNotifierItem"), Menu(bus, "/Menu")]
+second = Item(bus, "/Second")
+second.app_id = "second"
 here = os.path.dirname(os.path.abspath(__file__))
 env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
 proc = subprocess.Popen([here + "/../build/traycheck"], env=env)

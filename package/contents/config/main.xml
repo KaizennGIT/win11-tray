@@ -3,5 +3,6 @@
   <kcfgfile name=""/>
   <group name="General">
     <entry name="hiddenIds" type="StringList"><default></default></entry>
+    <entry name="itemOrder" type="StringList"><default></default></entry>
   </group>
 </kcfg>

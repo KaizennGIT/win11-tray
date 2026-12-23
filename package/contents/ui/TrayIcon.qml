@@ -12,6 +12,9 @@ PlasmaCore.ToolTipArea {
     required property string detail
     required property string appId
     property var tray
+    property var shell // the PlasmoidItem in main.qml
+    property bool pressedHere: false
+    property var snapshot // picture for the drag cursor, grabbed on press
     property bool inOverflow: false
 
     // Each icon lives in exactly one place: the panel or the overflow flyout.
@@ -29,6 +32,7 @@ PlasmaCore.ToolTipArea {
         opacity: mouse.pressed ? 0.06 : mouse.containsMouse ? 0.1 : 0
     }
     Kirigami.Icon {
+        id: picture
         anchors.centerIn: parent
         width: 16
         height: 16
@@ -39,6 +43,11 @@ PlasmaCore.ToolTipArea {
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        onPressed: {
+            cell.pressedHere = true;
+            picture.grabToImage(result => cell.snapshot = result);
+        }
+        onReleased: cell.pressedHere = false
         onClicked: event => {
             const p = mapToGlobal(event.x, event.y);
             const extra = cell.inOverflow ? "Show on taskbar" : "Hide icon";
@@ -49,5 +58,51 @@ PlasmaCore.ToolTipArea {
             else
                 cell.tray.secondaryActivate(cell.index, p.x, p.y);
         }
+    }
+
+    // target: null because the layout owns the icon's position; this only detects the drag.
+    // (MouseArea's own drag.target crashed Qt 6.4 when the system drag took over.)
+    DragHandler {
+        id: dragger
+        target: null
+        acceptedButtons: Qt.LeftButton
+        enabled: cell.appId !== ""
+        // Only for the icon that got the press: a system drag swallows the mouse release, and
+        // afterwards another icon's handler fired on the stale event and started a second drag.
+        onActiveChanged: {
+            if (active && cell.pressedHere && !cell.shell.dragging) {
+                cell.pressedHere = false;
+                // Leave this handler first: the drag runs its own event loop, and an icon
+                // deleted while its handler is still running (app quit) aborts Qt.
+                Qt.callLater(cell.shell.startDrag, cell.appId, cell.snapshot ? cell.snapshot.url : "");
+            }
+        }
+    }
+    DropArea {
+        id: target
+        anchors.fill: parent
+        keys: ["application/x-win11tray"]
+        // Same side: shuffle live. Other side: outline the slot and move on drop.
+        property bool fromOtherSide: false
+        onEntered: drag => {
+            const id = cell.shell.dragId();
+            fromOtherSide = id !== "" && cell.shell.inFlyout(id) !== cell.inOverflow;
+            if (id && !fromOtherSide)
+                cell.tray.move(cell.tray.rowOf(id), cell.index);
+        }
+        onExited: fromOtherSide = false
+        onDropped: drop => {
+            fromOtherSide = false;
+            const id = cell.shell.dragId();
+            if (id)
+                cell.shell.dropIcon(id, cell.inOverflow, cell.index);
+        }
+    }
+    Rectangle {
+        anchors.fill: parent
+        radius: 4
+        color: "transparent"
+        border.color: Kirigami.Theme.textColor
+        visible: target.containsDrag && target.fromOtherSide
     }
 }
