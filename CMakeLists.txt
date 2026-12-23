@@ -3,6 +3,7 @@ project(win11-tray LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Qml DBus)
+find_package(KF6PulseAudioQt REQUIRED)
 set(QML_DIR "/usr/lib64/qt6/qml" CACHE PATH "Qt QML dir (Fedora default)")
 set(MOD io/github/kaizenngit/tray)
 set(OUT ${CMAKE_BINARY_DIR}/qml/${MOD})
@@ -10,15 +11,20 @@ set(OUT ${CMAKE_BINARY_DIR}/qml/${MOD})
 qt_add_qml_module(trayplugin
     URI io.github.kaizenngit.tray VERSION 1.0
     PLUGIN_TARGET trayplugin
-    SOURCES src/tray.h src/tray.cpp
+    SOURCES src/tray.h src/tray.cpp src/volume.h src/volume.cpp
     OUTPUT_DIRECTORY ${OUT})
 target_include_directories(trayplugin PRIVATE src)
-target_link_libraries(trayplugin PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::DBus)
+target_link_libraries(trayplugin PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::DBus KF6::PulseAudioQt)
 
 # Self-check: dbus-run-session python3 tests/fake_tray.py
 qt_add_executable(traycheck tests/check.cpp src/tray.h src/tray.cpp)
 target_include_directories(traycheck PRIVATE src)
 target_link_libraries(traycheck PRIVATE Qt6::Widgets Qt6::Qml Qt6::DBus)
+
+# Self-check: tests/volume.sh (starts its own private PulseAudio)
+qt_add_executable(volumecheck tests/volume_check.cpp src/volume.h src/volume.cpp)
+target_include_directories(volumecheck PRIVATE src)
+target_link_libraries(volumecheck PRIVATE Qt6::Core Qt6::Qml KF6::PulseAudioQt)
 
 install(TARGETS trayplugin DESTINATION ${QML_DIR}/${MOD})
 install(FILES ${OUT}/qmldir ${OUT}/trayplugin.qmltypes DESTINATION ${QML_DIR}/${MOD})

@@ -114,6 +114,8 @@ PlasmoidItem {
             }
         }
 
+        QuickSettings {}
+
         PlasmaCore.Dialog {
             id: overflow
             visualParent: chevron

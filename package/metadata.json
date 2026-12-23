@@ -5,7 +5,7 @@
         "Name": "Windows 11 Tray",
         "Description": "Windows 11-style system tray",
         "Icon": "preferences-desktop-notification",
-        "Version": "0.4.1"
+        "Version": "0.5.0"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

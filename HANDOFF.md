@@ -11,6 +11,11 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
+**v0.5.0** (NOT yet confirmed on the real desktop): Quick Settings button + panel with one tile, the
+volume slider (`src/volume.cpp`, `package/contents/ui/QuickSettings.qml`). Needs
+`sudo dnf install 'cmake(KF6PulseAudioQt)'`. Backend passes `tests/volume.sh`; the QML has never been run.
+Next: confirm placement/slider on Wayland, then the next tile.
+
 **v0.4.1** (pushed after 0.4.0): flyout empty-state hint now says "Drag an icon here to hide it".
 Light/dark reviewed by reading the code: hover, drop outline, chevron and hint all use Plasma theme
 colors, nothing hard-coded. Not yet eyeballed with `plasma-apply-colorscheme BreezeLight` / `BreezeDark`.
@@ -53,7 +58,7 @@ tests, commits, pushes.
 - src/tray.h, src/tray.cpp: D-Bus model and menus (needs cmake build + sudo install after edits)
 - package/contents/ui/main.qml, TrayIcon.qml: panel row and overflow (upgrade package + restart)
 - package/contents/config/main.xml: saved settings
-- tests/: `dbus-run-session python3 tests/fake_tray.py` (C++ side only)
+- tests/: `dbus-run-session python3 tests/fake_tray.py` and `tests/volume.sh` (C++ side only)
 
 ## Drag design notes (hard-won, don't undo)
 - The system drag is owned by one long-lived item in main.qml (`dragSource`), never by an icon:
