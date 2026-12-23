@@ -166,7 +166,7 @@ PlasmoidItem {
                 PlasmaComponents.Label {
                     anchors.fill: parent
                     visible: flyout.count === 0
-                    text: "Right-click an icon to hide it"
+                    text: "Drag an icon here to hide it"
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter

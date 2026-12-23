@@ -4,23 +4,50 @@
 **Target:** Fedora desktop, Plasma 6, Wayland. Folder: ~/win11-tray
 **Shape:** plasmoid (`package/`) + own C++ QML plugin (`src/`). Stock tray code is not used;
 KDE's StatusNotifierWatcher service is.
-**How I like help:** command-for-command steps, explain the why, mentor tone, flag problems first.
+**How I like help:** command-for-command steps (no assumed knowledge), explain the why, casual mentor
+tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnose why, offer
+"keep patching vs start fresh", and let me decide. Don't suggest `grub2-mkconfig` unless truly needed.
 **Repo:** https://github.com/KaizennGIT/win11-tray
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-v0.4.0: drag to reorder, and drag between the taskbar and the `^` flyout (drop on `^` hides;
-drop on the flyout or an icon in it moves it there). Order is saved in `itemOrder`; closed apps keep
-their slot. Fixed: the flyout was sized from every hidden id, including closed apps.
-v0.3.2 (confirmed on the panel): icons, tooltips, clicks, menus, `^` overflow, sizing.
+**v0.4.1** (pushed after 0.4.0): flyout empty-state hint now says "Drag an icon here to hide it".
+Light/dark reviewed by reading the code: hover, drop outline, chevron and hint all use Plasma theme
+colors, nothing hard-coded. Not yet eyeballed with `plasma-apply-colorscheme BreezeLight` / `BreezeDark`.
+Icons that arrive as raw pixmaps (not theme names) keep the app's own colors; can't be recolored.
 
-v0.4.0 confirmed on the real desktop (Plasma 6, Wayland): reorder, drag to/from the flyout, no stray clicks.
-Flyout is a fixed 156 px wide grid (5 columns) that grows by rows; its size comes from the count, not the contents.
+**v0.4.0**, confirmed on the real desktop (Plasma 6, Wayland): drag to reorder, and drag between the
+taskbar and the `^` flyout (drop on `^` hides; drop on the flyout or an icon in it moves it there).
+Order is saved in `itemOrder`; closed apps keep their slot. Flyout is a fixed 156 px wide grid
+(5 columns) that grows by rows; its size comes from the hidden-icon count, not the contents.
+**v0.3.2** (confirmed): third-party icons, tooltips, left/middle click, right-click menus, `^`
+overflow, hide/show, sizing fixes.
 
-## Next
-1. Light/dark check, scroll, more icon states (small); flyout hint text should mention dragging
-2. Quick Settings (volume first, via PulseAudioQt)
-3. Windows 11 styling
+## Roadmap
+**Tray, still to do:** scroll on icons (SNI `Scroll`), more icon states (attention / overlay icons).
+**Quick Settings (next big step):** floating panel, Wi-Fi + network list, Bluetooth + devices, volume,
+audio output/input, brightness, battery, airplane mode, Night Light, VPN, power saving, expandable
+tiles, custom layout, drag to reorder tiles.
+  - Decided: volume via **PulseAudioQt** (talks to Fedora's PipeWire through its Pulse layer; it is
+    what KDE's own volume applet uses). Don't go native PipeWire.
+  - Plan: build the floating panel shell + ONE working tile (volume slider) first, so window placement
+    on Wayland is proven before adding tiles. Use PlasmaCore.Dialog like the `^` flyout does.
+**Look:** Fluent style, rounded corners, translucency, shadows, animations, light/dark/system themes,
+accent colors, opacity, icon size, spacing, compact mode. Use Fluent UI System Icons (open source),
+never Microsoft's fonts or icon files.
+**Later:** accessibility, performance, multi-monitor.
+**Out of scope:** clock, calendar, notifications.
+**Keep the stock tray running** until we've checked what breaks without it.
+
+## How we test
+I (Claude) usually can't run Plasma. Always say what is untested. Two checks exist:
+1. `dbus-run-session python3 tests/fake_tray.py`: C++ model, ordering, closed-app merge (prints PASS).
+2. A throwaway end-to-end harness (NOT in the repo): Xvfb + stand-in Plasma QML modules + xdotool
+   doing real mouse drags between two windows (Qt 6.4, X11). Found 5 real Qt crashes/bugs this way.
+   Ask Claude to rebuild it, or to add it to `tests/e2e/`, if needed. It can't prove Wayland/Plasma
+   behavior, so the user confirms on the real desktop.
+Delivery: Claude hands over a `git apply` patch against the pushed repo; user applies, builds,
+tests, commits, pushes.
 
 ## Files
 - src/tray.h, src/tray.cpp: D-Bus model and menus (needs cmake build + sudo install after edits)
