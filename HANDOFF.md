@@ -11,12 +11,18 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**v0.6.1**: fixes the panel not shrinking (NOT yet confirmed). In a PlasmaCore.Dialog, bind
+**v0.7.0** (NOT yet confirmed): tile grid + Night Light tile. Plasma 6.8.4 only has
+`inhibit`/`uninhibit`, so the tile suspends/resumes; it can't force Night Light on. Plasma 6.9
+dev code adds `activateManual`/`deactivateManual` (then `enabled=false` no longer means unusable).
+`available` is always true, so grey-out uses `enabled`. Next: Bluetooth, Wi-Fi.
+Test on a `wip` branch, then merge to main. Outputs: Arctis Nova 7P Pro, onboard line out, HDMI monitor.
+
+**v0.6.1**: fixes the panel not shrinking; confirmed on the real desktop, as are volume and the output picker. In a PlasmaCore.Dialog, bind
 `Layout.min/max` to your own wanted size, never to the item's `width`/`height`.
 
 **v0.6.0** (all else confirmed on the real desktop): arrow next to the volume slider opens an output
 device list; clicking sets the default. Outputs only: no ports, no mic, no moving of pinned streams.
-Backend passes `tests/volume.sh`; the new QML has never been run.
+Confirmed on the real desktop.
 
 **v0.5.0** (confirmed): Quick Settings button + panel with the volume slider. Build needs
 `sudo dnf install 'cmake(KF6PulseAudioQt)'`.
@@ -63,7 +69,7 @@ tests, commits, pushes.
 - src/tray.h, src/tray.cpp: D-Bus model and menus (needs cmake build + sudo install after edits)
 - package/contents/ui/main.qml, TrayIcon.qml: panel row and overflow (upgrade package + restart)
 - package/contents/config/main.xml: saved settings
-- tests/: `dbus-run-session python3 tests/fake_tray.py` and `tests/volume.sh` (C++ side only)
+- tests/: `dbus-run-session python3 tests/fake_tray.py` and `tests/volume.sh`, `dbus-run-session python3 tests/fake_kwin.py` (C++ side only)
 
 ## Drag design notes (hard-won, don't undo)
 - The system drag is owned by one long-lived item in main.qml (`dragSource`), never by an icon:

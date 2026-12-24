@@ -11,7 +11,7 @@ set(OUT ${CMAKE_BINARY_DIR}/qml/${MOD})
 qt_add_qml_module(trayplugin
     URI io.github.kaizenngit.tray VERSION 1.0
     PLUGIN_TARGET trayplugin
-    SOURCES src/tray.h src/tray.cpp src/volume.h src/volume.cpp
+    SOURCES src/tray.h src/tray.cpp src/volume.h src/volume.cpp src/nightlight.h src/nightlight.cpp
     OUTPUT_DIRECTORY ${OUT})
 target_include_directories(trayplugin PRIVATE src)
 target_link_libraries(trayplugin PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::DBus KF6::PulseAudioQt)
@@ -25,6 +25,12 @@ target_link_libraries(traycheck PRIVATE Qt6::Widgets Qt6::Qml Qt6::DBus)
 qt_add_executable(volumecheck tests/volume_check.cpp src/volume.h src/volume.cpp)
 target_include_directories(volumecheck PRIVATE src)
 target_link_libraries(volumecheck PRIVATE Qt6::Core Qt6::Qml KF6::PulseAudioQt)
+
+# Self-check: dbus-run-session python3 tests/fake_kwin.py
+find_package(Qt6 REQUIRED COMPONENTS Test)
+qt_add_executable(nightcheck tests/night_check.cpp src/nightlight.h src/nightlight.cpp)
+target_include_directories(nightcheck PRIVATE src)
+target_link_libraries(nightcheck PRIVATE Qt6::Qml Qt6::DBus Qt6::Test)
 
 install(TARGETS trayplugin DESTINATION ${QML_DIR}/${MOD})
 install(FILES ${OUT}/qmldir ${OUT}/trayplugin.qmltypes DESTINATION ${QML_DIR}/${MOD})

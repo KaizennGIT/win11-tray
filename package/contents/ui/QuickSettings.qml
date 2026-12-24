@@ -23,6 +23,10 @@ PlasmaComponents.ToolButton {
         id: volume
     }
 
+    NightLight {
+        id: night
+    }
+
     PlasmaCore.Dialog {
         id: panel
         visualParent: button
@@ -47,6 +51,42 @@ PlasmaComponents.ToolButton {
                 x: 12
                 y: 12
                 width: parent.width - 24
+
+                GridLayout {
+                    columns: 3
+
+                    ColumnLayout {
+                        id: nightTile
+                        readonly property bool lit: night.state === "on" || night.state === "waiting"
+                        readonly property string status: ({ unavailable: "Not set up", on: "On",
+                            waiting: "On at night", suspended: "Suspended",
+                            elsewhere: "Suspended elsewhere" })[night.state]
+                        Layout.preferredWidth: 108
+                        Layout.maximumWidth: 108
+
+                        PlasmaComponents.Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 48
+                            icon.name: nightTile.lit ? "redshift-status-on" : "redshift-status-off"
+                            checked: nightTile.lit
+                            enabled: nightTile.lit || night.state === "suspended"
+                            onClicked: night.toggle()
+                            Accessible.name: "Night Light: " + nightTile.status
+                        }
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            text: "Night Light"
+                        }
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            opacity: 0.7
+                            text: nightTile.status
+                        }
+                    }
+                }
 
                 PlasmaComponents.Label {
                     Layout.fillWidth: true
