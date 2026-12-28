@@ -109,14 +109,16 @@ void Wifi::refresh()
                 {"error", m_errors.contains(ssid)}};
         }
     }
-    // Current network, then saved, then by name. Not by signal: rows would jump under the pointer.
+    // Current network, then strongest, then by name. Comparing bars, not percent, keeps rows steadier.
     std::sort(list.begin(), list.end(), [](const QVariant &a, const QVariant &b) {
         const auto x = a.toMap(), y = b.toMap();
         const auto rank = [](const QVariantMap &m) {
-            return m["connected"].toBool() || m["connecting"].toBool() ? 0 : m["saved"].toBool() ? 1 : 2;
+            return m["connected"].toBool() || m["connecting"].toBool() ? 0 : 1;
         };
         if (rank(x) != rank(y))
             return rank(x) < rank(y);
+        if (x["strength"] != y["strength"])
+            return x["strength"].toInt() > y["strength"].toInt();
         return x["ssid"].toString().localeAwareCompare(y["ssid"].toString()) < 0;
     });
 

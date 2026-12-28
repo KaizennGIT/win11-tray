@@ -11,7 +11,9 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**v0.9.0** (NOT yet confirmed): Wi-Fi tile (on/off, network list, connect/disconnect). NetworkManagerQt
+**v0.9.1** (NOT yet confirmed): Wi-Fi list sorted by signal bars, connected network first.
+
+**v0.9.0** (confirmed): Wi-Fi tile (on/off, network list, connect/disconnect). NetworkManagerQt
 (`sudo dnf install 'cmake(KF6NetworkManagerQt)'`). New networks: empty profile + access point, so NM picks
 the security type and Plasma's agent asks for the password. A new profile that never connects is removed.
 No 802.1X/WEP setup, hidden networks, forget or hotspot. Test (needs python3-dbusmock):
