@@ -97,136 +97,63 @@ PlasmaComponents.ToolButton {
                 GridLayout {
                     columns: 3
 
-                    ColumnLayout {
+                    Tile {
                         id: btTile
                         readonly property bool on: bt.state === "on"
                         readonly property var linked: bt.devices.filter(d => d.connected)
-                        readonly property string status: bt.state === "unavailable" ? "No adapter"
+                        title: "Bluetooth"
+                        status: bt.state === "unavailable" ? "No adapter"
                             : bt.state === "blocked" ? "Hardware switch"
                             : !on ? "Off"
                             : linked.length === 0 ? "On"
                             : linked.length === 1 ? linked[0].name : linked.length + " connected"
-                        Layout.preferredWidth: 108
-                        Layout.maximumWidth: 108
-
-                        RowLayout {
-                            spacing: 0
-
-                            PlasmaComponents.Button {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 48
-                                icon.name: btTile.on ? "network-bluetooth-activated" : "network-bluetooth"
-                                checked: btTile.on
-                                enabled: btTile.on || bt.state === "off"
-                                onClicked: bt.toggle()
-                                Accessible.name: "Bluetooth: " + btTile.status
-                            }
-                            PlasmaComponents.ToolButton {
-                                Layout.preferredHeight: 48
-                                enabled: btTile.on
-                                icon.name: button.showDevices ? "arrow-up" : "arrow-down"
-                                onClicked: {
-                                    button.showDevices = !button.showDevices
-                                    button.showOutputs = false
-                                    button.showNetworks = false
-                                }
-                                Accessible.name: "Bluetooth devices"
-                            }
-                        }
-                        PlasmaComponents.Label {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            text: "Bluetooth"
-                        }
-                        PlasmaComponents.Label {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            opacity: 0.7
-                            text: btTile.status
+                        iconName: on ? "network-bluetooth-activated" : "network-bluetooth"
+                        checked: on
+                        canToggle: on || bt.state === "off"
+                        arrowName: "Bluetooth devices"
+                        canExpand: on
+                        expanded: button.showDevices
+                        onToggled: bt.toggle()
+                        onArrowClicked: {
+                            button.showDevices = !button.showDevices
+                            button.showOutputs = false
+                            button.showNetworks = false
                         }
                     }
 
-                    ColumnLayout {
-                        id: nightTile
+                    Tile {
                         readonly property bool lit: night.state === "on" || night.state === "waiting"
-                        readonly property string status: ({ unavailable: "Not set up", on: "On",
+                        title: "Night Light"
+                        status: ({ unavailable: "Not set up", on: "On",
                             waiting: "On at night", suspended: "Suspended",
                             elsewhere: "Suspended elsewhere" })[night.state]
-                        Layout.preferredWidth: 108
-                        Layout.maximumWidth: 108
-
-                        PlasmaComponents.Button {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 48
-                            icon.name: nightTile.lit ? "redshift-status-on" : "redshift-status-off"
-                            checked: nightTile.lit
-                            enabled: nightTile.lit || night.state === "suspended"
-                            onClicked: night.toggle()
-                            Accessible.name: "Night Light: " + nightTile.status
-                        }
-                        PlasmaComponents.Label {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            text: "Night Light"
-                        }
-                        PlasmaComponents.Label {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            opacity: 0.7
-                            text: nightTile.status
-                        }
+                        iconName: lit ? "redshift-status-on" : "redshift-status-off"
+                        checked: lit
+                        canToggle: lit || night.state === "suspended"
+                        onToggled: night.toggle()
                     }
 
-                    ColumnLayout {
+                    Tile {
                         id: wifiTile
                         readonly property bool on: wifi.state === "on"
                         readonly property var current: wifi.networks.find(n => n.connected || n.connecting)
-                        readonly property string status: wifi.state === "unavailable" ? "No adapter"
+                        title: "Wi-Fi"
+                        status: wifi.state === "unavailable" ? "No adapter"
                             : wifi.state === "blocked" ? "Hardware switch"
                             : !on ? "Off"
                             : !current ? "Not connected"
                             : current.connecting ? "Connecting…" : current.ssid
-                        Layout.preferredWidth: 108
-                        Layout.maximumWidth: 108
-
-                        RowLayout {
-                            spacing: 0
-
-                            PlasmaComponents.Button {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 48
-                                icon.name: wifiTile.on ? "network-wireless" : "network-wireless-disconnected"
-                                checked: wifiTile.on
-                                enabled: wifiTile.on || wifi.state === "off"
-                                onClicked: wifi.toggle()
-                                Accessible.name: "Wi-Fi: " + wifiTile.status
-                            }
-                            PlasmaComponents.ToolButton {
-                                Layout.preferredHeight: 48
-                                enabled: wifiTile.on
-                                icon.name: button.showNetworks ? "arrow-up" : "arrow-down"
-                                onClicked: {
-                                    button.showNetworks = !button.showNetworks
-                                    button.showDevices = false
-                                    button.showOutputs = false
-                                }
-                                Accessible.name: "Wi-Fi networks"
-                            }
-                        }
-                        PlasmaComponents.Label {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            text: "Wi-Fi"
-                        }
-                        PlasmaComponents.Label {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            textFormat: Text.PlainText
-                            opacity: 0.7
-                            text: wifiTile.status
+                        iconName: on ? "network-wireless" : "network-wireless-disconnected"
+                        checked: on
+                        canToggle: on || wifi.state === "off"
+                        arrowName: "Wi-Fi networks"
+                        canExpand: on
+                        expanded: button.showNetworks
+                        onToggled: wifi.toggle()
+                        onArrowClicked: {
+                            button.showNetworks = !button.showNetworks
+                            button.showDevices = false
+                            button.showOutputs = false
                         }
                     }
                 }
