@@ -11,11 +11,17 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**v0.8.0** (NOT yet confirmed): Bluetooth tile (on/off, connect/disconnect paired devices; no
+**v0.9.0** (NOT yet confirmed): Wi-Fi tile (on/off, network list, connect/disconnect). NetworkManagerQt
+(`sudo dnf install 'cmake(KF6NetworkManagerQt)'`). New networks: empty profile + access point, so NM picks
+the security type and Plasma's agent asks for the password. A new profile that never connects is removed.
+No 802.1X/WEP setup, hidden networks, forget or hotspot. Test (needs python3-dbusmock):
+`dbus-run-session python3 tests/fake_nm.py` covers listing and on/off only. Desktop: card `wlp6s0`,
+Ethernet stays up, NM permissions all yes.
+
+**v0.8.0** (confirmed): Bluetooth tile (on/off, connect/disconnect paired devices; no
 pairing). Uses BluezQt (`sudo dnf install 'cmake(KF6BluezQt)'`). On/off sets rfkill AND adapter
 power, like Plasma's applet. Test: `dbus-run-session python3 tests/fake_bluez.py`. Desktop: rfkill
 is writable; paired devices are two game controllers, which usually connect from their own side.
-Next: Wi-Fi, as its own version.
 
 **v0.7.0** (confirmed, all tests passed on the real desktop): tile grid + Night Light tile. Plasma 6.8.4 only has
 `inhibit`/`uninhibit`, so the tile suspends/resumes; it can't force Night Light on. Plasma 6.9

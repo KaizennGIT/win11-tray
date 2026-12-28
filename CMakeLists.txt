@@ -5,6 +5,7 @@ set(CMAKE_AUTOMOC ON)
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Qml DBus)
 find_package(KF6PulseAudioQt REQUIRED)
 find_package(KF6BluezQt REQUIRED)
+find_package(KF6NetworkManagerQt REQUIRED)
 set(QML_DIR "/usr/lib64/qt6/qml" CACHE PATH "Qt QML dir (Fedora default)")
 set(MOD io/github/kaizenngit/tray)
 set(OUT ${CMAKE_BINARY_DIR}/qml/${MOD})
@@ -12,10 +13,10 @@ set(OUT ${CMAKE_BINARY_DIR}/qml/${MOD})
 qt_add_qml_module(trayplugin
     URI io.github.kaizenngit.tray VERSION 1.0
     PLUGIN_TARGET trayplugin
-    SOURCES src/tray.h src/tray.cpp src/volume.h src/volume.cpp src/nightlight.h src/nightlight.cpp src/bluetooth.h src/bluetooth.cpp
+    SOURCES src/tray.h src/tray.cpp src/volume.h src/volume.cpp src/nightlight.h src/nightlight.cpp src/bluetooth.h src/bluetooth.cpp src/wifi.h src/wifi.cpp
     OUTPUT_DIRECTORY ${OUT})
 target_include_directories(trayplugin PRIVATE src)
-target_link_libraries(trayplugin PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::DBus KF6::PulseAudioQt KF6::BluezQt)
+target_link_libraries(trayplugin PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::DBus KF6::PulseAudioQt KF6::BluezQt KF6::NetworkManagerQt)
 
 # Self-check: dbus-run-session python3 tests/fake_tray.py
 qt_add_executable(traycheck tests/check.cpp src/tray.h src/tray.cpp)
@@ -37,6 +38,11 @@ target_link_libraries(nightcheck PRIVATE Qt6::Qml Qt6::DBus Qt6::Test)
 qt_add_executable(btcheck tests/bluetooth_check.cpp src/bluetooth.h src/bluetooth.cpp)
 target_include_directories(btcheck PRIVATE src)
 target_link_libraries(btcheck PRIVATE Qt6::Core Qt6::Qml Qt6::Test KF6::BluezQt)
+
+# Self-check: dbus-run-session python3 tests/fake_nm.py
+qt_add_executable(wificheck tests/wifi_check.cpp src/wifi.h src/wifi.cpp)
+target_include_directories(wificheck PRIVATE src)
+target_link_libraries(wificheck PRIVATE Qt6::Core Qt6::Qml Qt6::Test KF6::NetworkManagerQt)
 
 install(TARGETS trayplugin DESTINATION ${QML_DIR}/${MOD})
 install(FILES ${OUT}/qmldir ${OUT}/trayplugin.qmltypes DESTINATION ${QML_DIR}/${MOD})
