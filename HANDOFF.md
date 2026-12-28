@@ -11,11 +11,16 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**v0.7.0** (NOT yet confirmed): tile grid + Night Light tile. Plasma 6.8.4 only has
+**v0.8.0** (NOT yet confirmed): Bluetooth tile (on/off, connect/disconnect paired devices; no
+pairing). Uses BluezQt (`sudo dnf install 'cmake(KF6BluezQt)'`). On/off sets rfkill AND adapter
+power, like Plasma's applet. Test: `dbus-run-session python3 tests/fake_bluez.py`. Desktop: rfkill
+is writable; paired devices are two game controllers, which usually connect from their own side.
+Next: Wi-Fi, as its own version.
+
+**v0.7.0** (confirmed, all tests passed on the real desktop): tile grid + Night Light tile. Plasma 6.8.4 only has
 `inhibit`/`uninhibit`, so the tile suspends/resumes; it can't force Night Light on. Plasma 6.9
 dev code adds `activateManual`/`deactivateManual` (then `enabled=false` no longer means unusable).
-`available` is always true, so grey-out uses `enabled`. Next: Bluetooth, Wi-Fi.
-Test on a `wip` branch, then merge to main. Outputs: Arctis Nova 7P Pro, onboard line out, HDMI monitor.
+`available` is always true, so grey-out uses `enabled`. Test on a `wip` branch, then merge to main. Outputs: Arctis Nova 7P Pro, onboard line out, HDMI monitor.
 
 **v0.6.1**: fixes the panel not shrinking; confirmed on the real desktop, as are volume and the output picker. In a PlasmaCore.Dialog, bind
 `Layout.min/max` to your own wanted size, never to the item's `width`/`height`.

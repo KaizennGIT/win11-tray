@@ -10,6 +10,7 @@ PlasmaComponents.ToolButton {
     id: button
     property bool wasOpen: false
     property bool showOutputs: false
+    property bool showDevices: false
 
     readonly property string volumeIcon: !volume.available || volume.muted || volume.percent === 0 ? "audio-volume-muted"
         : volume.percent < 34 ? "audio-volume-low"
@@ -27,13 +28,21 @@ PlasmaComponents.ToolButton {
         id: night
     }
 
+    Bluetooth {
+        id: bt
+    }
+
     PlasmaCore.Dialog {
         id: panel
         visualParent: button
         location: Plasmoid.location
         type: PlasmaCore.Dialog.PopupMenu
         hideOnWindowDeactivate: true
-        onVisibleChanged: if (!visible) button.showOutputs = false
+        onVisibleChanged: if (!visible) {
+            button.showOutputs = false
+            button.showDevices = false
+            bt.clearErrors()
+        }
 
         mainItem: Item {
             // The Dialog writes to width/height itself, so never bind the limits to them:
@@ -54,6 +63,55 @@ PlasmaComponents.ToolButton {
 
                 GridLayout {
                     columns: 3
+
+                    ColumnLayout {
+                        id: btTile
+                        readonly property bool on: bt.state === "on"
+                        readonly property var linked: bt.devices.filter(d => d.connected)
+                        readonly property string status: bt.state === "unavailable" ? "No adapter"
+                            : bt.state === "blocked" ? "Hardware switch"
+                            : !on ? "Off"
+                            : linked.length === 0 ? "On"
+                            : linked.length === 1 ? linked[0].name : linked.length + " connected"
+                        Layout.preferredWidth: 108
+                        Layout.maximumWidth: 108
+
+                        RowLayout {
+                            spacing: 0
+
+                            PlasmaComponents.Button {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 48
+                                icon.name: btTile.on ? "network-bluetooth-activated" : "network-bluetooth"
+                                checked: btTile.on
+                                enabled: btTile.on || bt.state === "off"
+                                onClicked: bt.toggle()
+                                Accessible.name: "Bluetooth: " + btTile.status
+                            }
+                            PlasmaComponents.ToolButton {
+                                Layout.preferredHeight: 48
+                                enabled: btTile.on
+                                icon.name: button.showDevices ? "arrow-up" : "arrow-down"
+                                onClicked: {
+                                    button.showDevices = !button.showDevices
+                                    button.showOutputs = false
+                                }
+                                Accessible.name: "Bluetooth devices"
+                            }
+                        }
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            text: "Bluetooth"
+                        }
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            opacity: 0.7
+                            text: btTile.status
+                        }
+                    }
 
                     ColumnLayout {
                         id: nightTile
@@ -89,6 +147,24 @@ PlasmaComponents.ToolButton {
                 }
 
                 PlasmaComponents.Label {
+                    visible: button.showDevices && btTile.on && bt.devices.length === 0
+                    text: "No paired devices"
+                }
+
+                Repeater {
+                    model: button.showDevices && btTile.on ? bt.devices : []
+                    delegate: PlasmaComponents.ItemDelegate {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        text: modelData.name + " · " + (modelData.busy || modelData.error
+                            || (modelData.connected ? "Connected" : "Not connected"))
+                        icon.name: modelData.icon || "network-bluetooth"
+                        highlighted: modelData.connected
+                        onClicked: bt.toggleDevice(modelData.address)
+                    }
+                }
+
+                PlasmaComponents.Label {
                     Layout.fillWidth: true
                     text: volume.available ? volume.device : "No output device"
                     elide: Text.ElideRight
@@ -116,7 +192,10 @@ PlasmaComponents.ToolButton {
                     }
                     PlasmaComponents.ToolButton {
                         icon.name: button.showOutputs ? "arrow-up" : "arrow-down"
-                        onClicked: button.showOutputs = !button.showOutputs
+                        onClicked: {
+                            button.showOutputs = !button.showOutputs
+                            button.showDevices = false
+                        }
                         Accessible.name: "Choose output device"
                     }
 
