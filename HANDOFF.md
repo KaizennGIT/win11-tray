@@ -11,7 +11,7 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**v0.10.0** (NOT yet confirmed): tiles are in `Tile.qml` (that step looked right on the desktop) and
+**v0.10.0** (confirmed, all tests passed on the real desktop): tiles are in `Tile.qml` (that step looked right on the desktop) and
 now draw their own background: accent color when on, split arrow half, theme colors only. Panel,
 slider and lists are still Plasma-themed. Plasma's panel is kept on purpose (NoBackground loses
 corners/shadow/blur).
