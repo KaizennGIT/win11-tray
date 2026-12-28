@@ -11,9 +11,10 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**v0.10.0 part 1** (NOT yet confirmed): the three tiles moved into `Tile.qml`, no visual change.
-Next: Windows 11 styling. Plasma buttons are painted by the theme SVG, so styled tiles need their
-own background; the panel's corners/blur/shadow also come from the theme (NoBackground loses them).
+**v0.10.0** (NOT yet confirmed): tiles are in `Tile.qml` (that step looked right on the desktop) and
+now draw their own background: accent color when on, split arrow half, theme colors only. Panel,
+slider and lists are still Plasma-themed. Plasma's panel is kept on purpose (NoBackground loses
+corners/shadow/blur).
 
 **v0.9.1** (NOT yet confirmed): Wi-Fi list sorted by signal bars, connected network first.
 

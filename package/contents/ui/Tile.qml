@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 // One Quick Settings tile: toggle button, optional expand arrow, title and status.
@@ -19,21 +21,59 @@ ColumnLayout {
     Layout.preferredWidth: 108
     Layout.maximumWidth: 108
 
-    RowLayout {
-        spacing: 0
+    // One half of the tile. Drawn here because the Plasma theme's buttons can't be restyled.
+    // Colors come from the theme, so light, dark and accent color follow along.
+    component Half: T.Button {
+        id: half
+        property bool leftEnd: true
+        property bool rightEnd: true
+        readonly property color ink: tile.checked ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
 
-        PlasmaComponents.Button {
+        Layout.preferredHeight: 48
+        hoverEnabled: true
+        opacity: enabled ? 1 : 0.4
+
+        background: Rectangle {
+            readonly property color accent: Kirigami.Theme.highlightColor
+            color: tile.checked
+                ? (half.down ? Qt.darker(accent, 1.15) : half.hovered ? Qt.lighter(accent, 1.1) : accent)
+                : Qt.alpha(Kirigami.Theme.textColor, half.down ? 0.05 : half.hovered ? 0.14 : 0.08)
+            topLeftRadius: half.leftEnd ? 6 : 0
+            bottomLeftRadius: half.leftEnd ? 6 : 0
+            topRightRadius: half.rightEnd ? 6 : 0
+            bottomRightRadius: half.rightEnd ? 6 : 0
+            border.width: half.visualFocus ? 2 : 0
+            border.color: half.ink
+        }
+        contentItem: Item {
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: Kirigami.Units.iconSizes.smallMedium
+                height: width
+                source: half.icon.name
+                isMask: true // one flat color; Breeze's icons here are single-shape
+                color: half.ink
+            }
+        }
+    }
+
+    RowLayout {
+        spacing: 1 // the divider between the two halves
+
+        Half {
             Layout.fillWidth: true
-            Layout.preferredHeight: 48
+            rightEnd: tile.arrowName === ""
             icon.name: tile.iconName
-            checked: tile.checked
             enabled: tile.canToggle
             onClicked: tile.toggled()
             Accessible.name: tile.title + ": " + tile.status
+            Accessible.checkable: true
+            Accessible.checked: tile.checked
         }
-        PlasmaComponents.ToolButton {
+        Half {
             visible: tile.arrowName !== ""
-            Layout.preferredHeight: 48
+            Layout.preferredWidth: 36
+            leftEnd: false
             enabled: tile.canExpand
             icon.name: tile.expanded ? "arrow-up" : "arrow-down"
             onClicked: tile.arrowClicked()
@@ -43,6 +83,7 @@ ColumnLayout {
     PlasmaComponents.Label {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignHCenter
+        textFormat: Text.PlainText
         text: tile.title
     }
     PlasmaComponents.Label {

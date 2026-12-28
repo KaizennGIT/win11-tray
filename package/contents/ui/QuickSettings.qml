@@ -198,7 +198,8 @@ PlasmaComponents.ToolButton {
                     delegate: PlasmaComponents.ItemDelegate {
                         required property var modelData
                         Layout.fillWidth: true
-                        text: modelData.name + " · " + (modelData.busy || modelData.error
+                        // Device names come from strangers too.
+                        text: modelData.name.replace(/</g, "‹") + " · " + (modelData.busy || modelData.error
                             || (modelData.connected ? "Connected" : "Not connected"))
                         icon.name: modelData.icon || "network-bluetooth"
                         highlighted: modelData.connected
