@@ -461,3 +461,12 @@ void TrayModel::secondaryActivate(int row, int x, int y)
     if (row >= 0 && row < items.size())
         items[row]->call("SecondaryActivate", x, y);
 }
+
+void TrayModel::scroll(int row, int delta, bool horizontal)
+{
+    if (row < 0 || row >= items.size() || !delta)
+        return;
+    auto msg = QDBusMessage::createMethodCall(items[row]->service, items[row]->path, ITEM, "Scroll");
+    msg << delta << (horizontal ? QStringLiteral("horizontal") : QStringLiteral("vertical"));
+    QDBusConnection::sessionBus().asyncCall(msg);
+}

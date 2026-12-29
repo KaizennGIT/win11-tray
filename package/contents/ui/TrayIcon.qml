@@ -48,6 +48,11 @@ PlasmaCore.ToolTipArea {
             picture.grabToImage(result => cell.snapshot = result);
         }
         onReleased: cell.pressedHere = false
+        // The app decides what scrolling does; many ignore it.
+        onWheel: event => {
+            const horizontal = Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y);
+            cell.tray.scroll(cell.index, horizontal ? event.angleDelta.x : event.angleDelta.y, horizontal);
+        }
         onClicked: event => {
             const p = mapToGlobal(event.x, event.y);
             const extra = cell.inOverflow ? "Show on taskbar" : "Hide icon";

@@ -110,3 +110,6 @@ No scroll; menus use the Plasma widget style, not Windows 11 yet; lazy submenus 
     cmake --build build && sudo cmake --install build
     kpackagetool6 --type Plasma/Applet --upgrade package
     systemctl --user restart plasma-plasmashell
+
+**v0.11.0** (NOT yet confirmed): scroll on app icons sends SNI `Scroll`; wheel over the Quick Settings button
+or volume slider changes volume 5% per notch. Attention icons already work; overlay icons still missing.

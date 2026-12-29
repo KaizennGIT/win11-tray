@@ -12,6 +12,7 @@ int main(int argc, char **argv)
     QObject::connect(&tray, &TrayModel::extraTriggered, [&](const QString &id) { picked = id; });
     QTimer::singleShot(500, &app, [&] {
         tray.activate(0, 3, 4, nullptr);
+        tray.scroll(0, -120, false);
         tray.showMenu(0, 0, 0, nullptr, "Hide icon");
     });
     QTimer::singleShot(1500, &app, [&] {

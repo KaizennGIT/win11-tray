@@ -27,6 +27,23 @@ PlasmaComponents.ToolButton {
         id: volume
     }
 
+    // One mouse notch (120) = 5%. Touchpads send small pieces, so save up the remainder.
+    property int wheelRest: 0
+    function wheelVolume(delta) {
+        if (!volume.available)
+            return
+        wheelRest += delta
+        const steps = Math.trunc(wheelRest / 24)
+        wheelRest -= steps * 24
+        if (steps)
+            volume.percent = Math.max(0, Math.min(100, volume.percent + steps))
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton // clicks still reach the button
+        onWheel: event => button.wheelVolume(event.angleDelta.y)
+    }
+
     NightLight {
         id: night
     }
@@ -227,6 +244,11 @@ PlasmaComponents.ToolButton {
                         to: 100
                         stepSize: 1
                         onMoved: volume.percent = Math.round(value) // user input only
+                        MouseArea { // same scroll step as the panel icon
+                            anchors.fill: parent
+                            acceptedButtons: Qt.NoButton
+                            onWheel: event => button.wheelVolume(event.angleDelta.y)
+                        }
                     }
                     PlasmaComponents.Label {
                         Layout.minimumWidth: 40

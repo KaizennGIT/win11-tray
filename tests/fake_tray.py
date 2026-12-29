@@ -9,7 +9,7 @@ DBusGMainLoop(set_as_default=True)
 bus = dbus.SessionBus()
 ITEM = "org.kde.StatusNotifierItem"
 WATCHER = "org.kde.StatusNotifierWatcher"
-clicked, events = [], []
+clicked, events, scrolled = [], [], []
 
 def node(i, props, children=()):
     return dbus.Struct((dbus.Int32(i), dbus.Dictionary(props, signature="sv"),
@@ -42,6 +42,8 @@ class Item(dbus.service.Object):
                 "IconPixmap": dbus.Array([(2, 2, pixel)], signature="(iiay)")}
     @dbus.service.method(ITEM, in_signature="ii")
     def Activate(self, x, y): clicked.append((x, y))
+    @dbus.service.method(ITEM, in_signature="is")
+    def Scroll(self, delta, orientation): scrolled.append((int(delta), str(orientation)))
 
 keep = [dbus.service.BusName(WATCHER, bus), Watcher(bus, "/StatusNotifierWatcher"),
         Item(bus, "/StatusNotifierItem"), Menu(bus, "/Menu")]
@@ -54,7 +56,7 @@ loop = GLib.MainLoop()
 GLib.timeout_add(100, lambda: proc.poll() is None or loop.quit())
 GLib.timeout_add_seconds(10, loop.quit)
 loop.run()
-ok = proc.poll() == 0 and clicked == [(3, 4)] and events == [(1, "clicked")]
+ok = proc.poll() == 0 and clicked == [(3, 4)] and events == [(1, "clicked")] and scrolled == [(-120, "vertical")]
 proc.kill()
 print("PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)
