@@ -12,36 +12,31 @@ PlasmaComponents.ToolButton {
     id: button
     property bool wasOpen: false
     property bool showOutputs: false
+    property bool showInputs: false
     property bool showDevices: false
     property bool showNetworks: false
 
-    readonly property string volumeIcon: !volume.available || volume.muted || volume.percent === 0 ? "audio-volume-muted"
-        : volume.percent < 34 ? "audio-volume-low"
-        : volume.percent < 67 ? "audio-volume-medium" : "audio-volume-high"
+    readonly property string volumeIcon: !speaker.available || speaker.muted || speaker.percent === 0 ? "audio-volume-muted"
+        : speaker.percent < 34 ? "audio-volume-low"
+        : speaker.percent < 67 ? "audio-volume-medium" : "audio-volume-high"
 
     icon.name: volumeIcon
     onPressed: wasOpen = panel.visible
     onClicked: panel.visible = !wasOpen
 
     Volume {
-        id: volume
+        id: speaker
     }
 
-    // One mouse notch (120) = 5%. Touchpads send small pieces, so save up the remainder.
-    property int wheelRest: 0
-    function wheelVolume(delta) {
-        if (!volume.available)
-            return
-        wheelRest += delta
-        const steps = Math.trunc(wheelRest / 24)
-        wheelRest -= steps * 24
-        if (steps)
-            volume.percent = Math.max(0, Math.min(100, volume.percent + steps))
+    Volume {
+        id: mic
+        input: true
     }
+
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.NoButton // clicks still reach the button
-        onWheel: event => button.wheelVolume(event.angleDelta.y)
+        onWheel: event => speaker.wheel(event.angleDelta.y)
     }
 
     NightLight {
@@ -88,6 +83,7 @@ PlasmaComponents.ToolButton {
         hideOnWindowDeactivate: true
         onVisibleChanged: if (!visible) {
             button.showOutputs = false
+            button.showInputs = false
             button.showDevices = false
             button.showNetworks = false
             bt.clearErrors()
@@ -134,6 +130,7 @@ PlasmaComponents.ToolButton {
                         onArrowClicked: {
                             button.showDevices = !button.showDevices
                             button.showOutputs = false
+                            button.showInputs = false
                             button.showNetworks = false
                         }
                     }
@@ -171,6 +168,7 @@ PlasmaComponents.ToolButton {
                             button.showNetworks = !button.showNetworks
                             button.showDevices = false
                             button.showOutputs = false
+                            button.showInputs = false
                         }
                     }
                 }
@@ -224,66 +222,33 @@ PlasmaComponents.ToolButton {
                     }
                 }
 
-                PlasmaComponents.Label {
+                VolumeRow {
                     Layout.fillWidth: true
-                    text: volume.available ? volume.device : "No output device"
-                    elide: Text.ElideRight
-                }
-
-                RowLayout {
-                    enabled: volume.available
-
-                    PlasmaComponents.ToolButton {
-                        icon.name: button.volumeIcon
-                        onClicked: volume.muted = !volume.muted
-                    }
-                    PlasmaComponents.Slider {
-                        id: slider
-                        Layout.fillWidth: true
-                        from: 0
-                        to: 100
-                        stepSize: 1
-                        onMoved: volume.percent = Math.round(value) // user input only
-                        MouseArea { // same scroll step as the panel icon
-                            anchors.fill: parent
-                            acceptedButtons: Qt.NoButton
-                            onWheel: event => button.wheelVolume(event.angleDelta.y)
-                        }
-                    }
-                    PlasmaComponents.Label {
-                        Layout.minimumWidth: 40
-                        horizontalAlignment: Text.AlignRight
-                        text: volume.percent + "%"
-                    }
-                    PlasmaComponents.ToolButton {
-                        icon.name: button.showOutputs ? "arrow-up" : "arrow-down"
-                        onClicked: {
-                            button.showOutputs = !button.showOutputs
-                            button.showDevices = false
-                            button.showNetworks = false
-                        }
-                        Accessible.name: "Choose output device"
-                    }
-
-                    // Follow outside changes, but never fight the user's finger.
-                    Binding {
-                        target: slider
-                        property: "value"
-                        value: volume.percent
-                        when: !slider.pressed
-                        restoreMode: Binding.RestoreNone
+                    volume: speaker
+                    muteIcon: button.volumeIcon
+                    noDevice: "No output device"
+                    pickerName: "Choose output device"
+                    expanded: button.showOutputs
+                    onExpandClicked: {
+                        button.showOutputs = !button.showOutputs
+                        button.showInputs = false
+                        button.showDevices = false
+                        button.showNetworks = false
                     }
                 }
 
-                Repeater {
-                    model: button.showOutputs ? volume.outputs : []
-                    delegate: PlasmaComponents.ItemDelegate {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        text: modelData.label
-                        icon.name: modelData.current ? "checkmark" : "audio-card"
-                        highlighted: modelData.current
-                        onClicked: volume.setOutput(modelData.name)
+                VolumeRow {
+                    Layout.fillWidth: true
+                    volume: mic
+                    muteIcon: !mic.available || mic.muted ? "microphone-sensitivity-muted" : "audio-input-microphone"
+                    noDevice: "No microphone"
+                    pickerName: "Choose microphone"
+                    expanded: button.showInputs
+                    onExpandClicked: {
+                        button.showInputs = !button.showInputs
+                        button.showOutputs = false
+                        button.showDevices = false
+                        button.showNetworks = false
                     }
                 }
             }

@@ -58,7 +58,7 @@ Order is saved in `itemOrder`; closed apps keep their slot. Flyout is a fixed 15
 overflow, hide/show, sizing fixes.
 
 ## Roadmap
-**Tray, still to do:** scroll on icons (SNI `Scroll`), more icon states (attention / overlay icons).
+**Tray, still to do:** more icon states (attention / overlay icons).
 **Quick Settings (next big step):** floating panel, Wi-Fi + network list, Bluetooth + devices, volume,
 audio output/input, brightness, battery, airplane mode, Night Light, VPN, power saving, expandable
 tiles, custom layout, drag to reorder tiles.
@@ -103,7 +103,7 @@ tests, commits, pushes.
 ## Known gaps
 Icons that draw their own menu can now be hidden by dragging (right-click still can't).
 Two icons sharing an app id (some Flatpak Electron apps) share one slot and one hide setting.
-No scroll; menus use the Plasma widget style, not Windows 11 yet; lazy submenus may be empty; no Wayland activation token
+Menus use the Plasma widget style, not Windows 11 yet; lazy submenus may be empty; no Wayland activation token
 (a clicked app may not come to the front); horizontal panels only.
 
 ## Update the install
@@ -111,5 +111,8 @@ No scroll; menus use the Plasma widget style, not Windows 11 yet; lazy submenus 
     kpackagetool6 --type Plasma/Applet --upgrade package
     systemctl --user restart plasma-plasmashell
 
-**v0.11.0** (NOT yet confirmed): scroll on app icons sends SNI `Scroll`; wheel over the Quick Settings button
+**v0.11.0** (confirmed): scroll on app icons sends SNI `Scroll`; wheel over the Quick Settings button
 or volume slider changes volume 5% per notch. Attention icons already work; overlay icons still missing.
+
+**v0.12.0** (NOT yet confirmed): microphone row (mute, level, picker). `VolumeRow.qml` is shared by output
+and mic; `Volume` has `input: true` for the mic. Moving a muted mic's level does not unmute it.
