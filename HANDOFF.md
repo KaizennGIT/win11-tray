@@ -117,8 +117,12 @@ or volume slider changes volume 5% per notch. Attention icons already work; over
 **v0.12.0** (confirmed): microphone row (mute, level, picker). `VolumeRow.qml` is shared by output
 and mic; `Volume` has `input: true` for the mic. Moving a muted mic's level does not unmute it.
 
-**v0.13.0** (NOT yet confirmed): Power mode tile (click cycles saver/balanced/performance; D-Bus
+**v0.13.0** (confirmed): Power mode tile (click cycles saver/balanced/performance; D-Bus
 `org.freedesktop.UPower.PowerProfiles`, which Fedora's tuned-ppd provides). Panel button shows a network
 icon beside volume. Test: `tests/fake_power.py`.
 VPN tile: deferred, still on the roadmap (user uses a VPN, not on the desktop right now). User plans to
 install on a laptop when finished; battery and brightness can be tested there.
+
+**v0.14.0** (NOT yet confirmed): battery icon and percent in the panel button, only when UPower reports a
+laptop battery. Desktop can only confirm it stays hidden; check the real thing on the laptop.
+Test: `tests/fake_upower.py`.

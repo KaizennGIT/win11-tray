@@ -34,6 +34,17 @@ PlasmaComponents.ToolButton {
             implicitHeight: 16
             source: button.volumeIcon
         }
+        // Laptops only: hidden items take no space in a layout.
+        Kirigami.Icon {
+            visible: battery.present
+            implicitWidth: 16
+            implicitHeight: 16
+            source: battery.icon
+        }
+        PlasmaComponents.Label {
+            visible: battery.present
+            text: battery.percent + "%"
+        }
     }
     Accessible.name: "Quick Settings"
     onPressed: wasOpen = panel.visible
@@ -64,6 +75,10 @@ PlasmaComponents.ToolButton {
 
     PowerMode {
         id: power
+    }
+
+    Battery {
+        id: battery
     }
 
     Wifi {
