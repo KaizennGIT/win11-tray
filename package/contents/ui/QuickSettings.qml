@@ -81,6 +81,10 @@ PlasmaComponents.ToolButton {
         id: battery
     }
 
+    Brightness {
+        id: screens
+    }
+
     Wifi {
         id: wifi
         onChanged: button.syncNetworks()
@@ -264,6 +268,17 @@ PlasmaComponents.ToolButton {
                         icon.name: modelData.icon || "network-bluetooth"
                         highlighted: modelData.connected
                         onClicked: bt.toggleDevice(modelData.address)
+                    }
+                }
+
+                // A count as the model keeps each slider alive while its value changes mid-drag.
+                Repeater {
+                    model: screens.displays.length
+                    delegate: BrightnessRow {
+                        required property int index
+                        Layout.fillWidth: true
+                        control: screens
+                        display: screens.displays[index]
                     }
                 }
 

@@ -123,6 +123,10 @@ icon beside volume. Test: `tests/fake_power.py`.
 VPN tile: deferred, still on the roadmap (user uses a VPN, not on the desktop right now). User plans to
 install on a laptop when finished; battery and brightness can be tested there.
 
-**v0.14.0** (NOT yet confirmed): battery icon and percent in the panel button, only when UPower reports a
+**v0.14.0** (confirmed on desktop: stays hidden; real battery reading still needs the laptop): battery icon and percent in the panel button, only when UPower reports a
 laptop battery. Desktop can only confirm it stays hidden; check the real thing on the laptop.
 Test: `tests/fake_upower.py`.
+
+**v0.15.0** (NOT yet confirmed): one brightness slider per screen, via PowerDevil's
+`org.kde.ScreenBrightness` (session bus). Desktop reports `display6` and `display7`. PowerDevil already
+debounces DDC/CI writes, so there is no rate limit of our own. Test: `tests/fake_brightness.py`.
