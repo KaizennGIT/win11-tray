@@ -127,6 +127,6 @@ install on a laptop when finished; battery and brightness can be tested there.
 laptop battery. Desktop can only confirm it stays hidden; check the real thing on the laptop.
 Test: `tests/fake_upower.py`.
 
-**v0.15.0** (NOT yet confirmed): one brightness slider per screen, via PowerDevil's
+**v0.15.0** (confirmed): one brightness slider per screen, via PowerDevil's
 `org.kde.ScreenBrightness` (session bus). Desktop reports `display6` and `display7`. PowerDevil already
 debounces DDC/CI writes, so there is no rate limit of our own. Test: `tests/fake_brightness.py`.
