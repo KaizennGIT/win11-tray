@@ -15,6 +15,7 @@ int main(int argc, char **argv)
         }
     };
     expect("starts on", [&] { return wifi.state() == "on"; });
+    expect("panel shows disconnected", [&] { return wifi.icon() == "network-wireless-disconnected"; });
     expect("lists both networks", [&] { return wifi.networks().size() == 2; });
     expect("strongest first", [&] { return wifi.networks().value(0).toMap()["ssid"] == "Home"; });
     wifi.toggle();

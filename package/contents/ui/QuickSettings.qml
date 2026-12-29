@@ -5,6 +5,7 @@ import QtQml.Models
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents
+import org.kde.kirigami as Kirigami
 import io.github.kaizenngit.tray
 
 // The panel button and the floating Quick Settings panel it opens.
@@ -20,7 +21,21 @@ PlasmaComponents.ToolButton {
         : speaker.percent < 34 ? "audio-volume-low"
         : speaker.percent < 67 ? "audio-volume-medium" : "audio-volume-high"
 
-    icon.name: volumeIcon
+    // Network and volume side by side in one button, like Windows.
+    contentItem: RowLayout {
+        spacing: 8
+        Kirigami.Icon {
+            implicitWidth: 16
+            implicitHeight: 16
+            source: wifi.icon
+        }
+        Kirigami.Icon {
+            implicitWidth: 16
+            implicitHeight: 16
+            source: button.volumeIcon
+        }
+    }
+    Accessible.name: "Quick Settings"
     onPressed: wasOpen = panel.visible
     onClicked: panel.visible = !wasOpen
 
@@ -45,6 +60,10 @@ PlasmaComponents.ToolButton {
 
     Bluetooth {
         id: bt
+    }
+
+    PowerMode {
+        id: power
     }
 
     Wifi {
@@ -145,6 +164,17 @@ PlasmaComponents.ToolButton {
                         checked: lit
                         canToggle: lit || night.state === "suspended"
                         onToggled: night.toggle()
+                    }
+
+                    Tile {
+                        readonly property bool known: power.profile !== "unavailable"
+                        title: "Power mode"
+                        status: ({ "power-saver": "Power saver", balanced: "Balanced",
+                            performance: "Performance" })[power.profile] || "Unavailable"
+                        iconName: "speedometer" // in every Breeze version; the status line names the mode
+                        checked: known && power.profile !== "balanced"
+                        canToggle: known
+                        onToggled: power.next()
                     }
 
                     Tile {

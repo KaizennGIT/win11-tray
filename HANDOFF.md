@@ -114,5 +114,11 @@ Menus use the Plasma widget style, not Windows 11 yet; lazy submenus may be empt
 **v0.11.0** (confirmed): scroll on app icons sends SNI `Scroll`; wheel over the Quick Settings button
 or volume slider changes volume 5% per notch. Attention icons already work; overlay icons still missing.
 
-**v0.12.0** (NOT yet confirmed): microphone row (mute, level, picker). `VolumeRow.qml` is shared by output
+**v0.12.0** (confirmed): microphone row (mute, level, picker). `VolumeRow.qml` is shared by output
 and mic; `Volume` has `input: true` for the mic. Moving a muted mic's level does not unmute it.
+
+**v0.13.0** (NOT yet confirmed): Power mode tile (click cycles saver/balanced/performance; D-Bus
+`org.freedesktop.UPower.PowerProfiles`, which Fedora's tuned-ppd provides). Panel button shows a network
+icon beside volume. Test: `tests/fake_power.py`.
+VPN tile: deferred, still on the roadmap (user uses a VPN, not on the desktop right now). User plans to
+install on a laptop when finished; battery and brightness can be tested there.

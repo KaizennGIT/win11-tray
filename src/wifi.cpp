@@ -63,8 +63,26 @@ NM::WirelessDevice::Ptr Wifi::device() const
     return {};
 }
 
+// A cable wins over Wi-Fi. Looks at the adapters themselves, so a VPN on top changes nothing.
+static QString linkIcon(const NM::WirelessDevice::Ptr &wifi)
+{
+    for (const auto &d : NM::networkInterfaces())
+        if (d->type() == NM::Device::Ethernet && d->state() == NM::Device::Activated)
+            return QStringLiteral("network-wired-activated");
+    if (!wifi)
+        return QStringLiteral("network-wired-unavailable");
+    const auto ap = wifi->state() == NM::Device::Activated ? wifi->activeAccessPoint() : NM::AccessPoint::Ptr();
+    if (!ap)
+        return QStringLiteral("network-wireless-disconnected");
+    static const char *const bars[] = {"none", "weak", "ok", "good", "excellent"};
+    return QStringLiteral("network-wireless-signal-") + bars[std::clamp((ap->signalStrength() + 24) / 25, 0, 4)];
+}
+
 void Wifi::watchDevice()
 {
+    for (const auto &d : NM::networkInterfaces())
+        connect(d.data(), &NM::Device::stateChanged, &m_refresh,
+                static_cast<void (QTimer::*)()>(&QTimer::start), Qt::UniqueConnection);
     if (const auto dev = device()) {
         const auto later = static_cast<void (QTimer::*)()>(&QTimer::start);
         connect(dev.data(), &NM::Device::stateChanged, &m_refresh, later, Qt::UniqueConnection);
@@ -122,8 +140,10 @@ void Wifi::refresh()
         return x["ssid"].toString().localeAwareCompare(y["ssid"].toString()) < 0;
     });
 
-    if (state == m_state && list == m_networks)
+    const QString icon = linkIcon(dev);
+    if (state == m_state && list == m_networks && icon == m_icon)
         return;
+    m_icon = icon;
     m_state = state;
     m_networks = list;
     Q_EMIT changed();
