@@ -19,8 +19,8 @@ PlasmaCore.ToolTipArea {
 
     // Each icon lives in exactly one place: the panel or the overflow flyout.
     visible: (Plasmoid.configuration.hiddenIds.indexOf(appId) >= 0) === inOverflow
-    implicitWidth: 28
-    implicitHeight: 32
+    implicitWidth: inOverflow ? 40 : 28
+    implicitHeight: inOverflow ? 40 : 32
     mainText: label
     subText: detail
     textFormat: Text.PlainText
@@ -34,8 +34,8 @@ PlasmaCore.ToolTipArea {
     Kirigami.Icon {
         id: picture
         anchors.centerIn: parent
-        width: 16
-        height: 16
+        width: cell.inOverflow ? 22 : 16
+        height: width
         source: cell.iconSource
     }
     MouseArea {

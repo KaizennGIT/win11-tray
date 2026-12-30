@@ -11,9 +11,15 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**Current (Dec 29 2026):** v0.15.0. Installs and passes on the desktop and the laptop, including
-Wi-Fi sorting, battery and brightness. Laptop setup and test checklist: `INSTALL.md`.
-**Next:** not picked yet (VPN tile, airplane mode and overlay icons are still open).
+**Current:** v0.15.0 confirmed on desktop and laptop. Laptop setup: `INSTALL.md`.
+**v0.16.0** (NOT yet tested on real Plasma): both popups are now `PlasmaCore.AppletPopup` with
+`margin: 12` (floating). Flyout is as wide as its icons (max 5 per row), 40 px cells, 22 px icons.
+The `^` arrow flips while the flyout is open.
+**Next, v0.17.0:** Windows-style insertion line while dragging (icons stay put), as a setting with
+a settings page, default on; old live shuffle as the other option. Pin/unpin badge beside the line
+when dragging between panel and flyout (don't try to change the drag cursor mid-drag).
+**Later:** VPN tile, airplane mode, overlay icons. Notifications live in the stock tray, so removing
+it would likely lose popups unless the Notifications widget is added to the panel.
 
 **v0.10.0** (confirmed, all tests passed on the real desktop): tiles are in `Tile.qml` (that step looked right on the desktop) and
 now draw their own background: accent color when on, split arrow half, theme colors only. Panel,
@@ -39,7 +45,7 @@ is writable; paired devices are two game controllers, which usually connect from
 dev code adds `activateManual`/`deactivateManual` (then `enabled=false` no longer means unusable).
 `available` is always true, so grey-out uses `enabled`. Test on a `wip` branch, then merge to main. Outputs: Arctis Nova 7P Pro, onboard line out, HDMI monitor.
 
-**v0.6.1**: fixes the panel not shrinking; confirmed on the real desktop, as are volume and the output picker. In a PlasmaCore.Dialog, bind
+**v0.6.1**: fixes the panel not shrinking; confirmed on the real desktop, as are volume and the output picker. In a popup window, bind
 `Layout.min/max` to your own wanted size, never to the item's `width`/`height`.
 
 **v0.6.0** (all else confirmed on the real desktop): arrow next to the volume slider opens an output

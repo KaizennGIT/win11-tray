@@ -84,10 +84,26 @@ PlasmoidItem {
         PlasmaComponents.ToolButton {
             id: chevron
             property bool wasOpen: false
-            icon.name: "arrow-up"
+            Accessible.name: "Show hidden icons"
             Layout.preferredWidth: 24
             onPressed: wasOpen = overflow.visible
             onClicked: overflow.visible = !wasOpen
+
+            // The arrow turns over while the flyout is open.
+            contentItem: Item {
+                implicitWidth: 16
+                implicitHeight: 16
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    width: 16
+                    height: 16
+                    source: Plasmoid.location === PlasmaCore.Types.TopEdge ? "arrow-down" : "arrow-up"
+                    rotation: overflow.visible ? 180 : 0
+                    Behavior on rotation {
+                        NumberAnimation { duration: Kirigami.Units.longDuration }
+                    }
+                }
+            }
 
             // Drag over ^ opens the flyout; dropping on ^ hides. With nothing left on
             // the taskbar it is the only target there, so then it brings an icon back.
@@ -129,9 +145,11 @@ PlasmoidItem {
                 id: flyout
                 // Count running apps only; hiddenIds also remembers closed ones.
                 readonly property int count: root.trayModel.appIds.filter(id => Plasmoid.configuration.hiddenIds.indexOf(id) >= 0).length
+                // As wide as the icons in it, up to 5 per row. 40 px cells with 2 px between.
+                readonly property int columns: Math.max(1, Math.min(count, 5))
                 readonly property int rows: Math.max(1, Math.ceil(count / 5))
-                readonly property int fixedWidth: 156
-                readonly property int fixedHeight: rows * 34 + 6
+                readonly property int fixedWidth: count === 0 ? 180 : columns * 42 + 6
+                readonly property int fixedHeight: count === 0 ? 48 : rows * 42 + 6
 
                 Layout.preferredWidth: fixedWidth
                 Layout.preferredHeight: fixedHeight
@@ -154,7 +172,7 @@ PlasmoidItem {
                 Grid {
                     x: 4
                     y: 4
-                    columns: 5
+                    columns: flyout.columns
                     spacing: 2
                     Repeater {
                         model: root.trayModel
