@@ -11,12 +11,16 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
+**Current (Dec 29 2026):** v0.15.0. Installs and passes on the desktop and the laptop, including
+Wi-Fi sorting, battery and brightness. Laptop setup and test checklist: `INSTALL.md`.
+**Next:** not picked yet (VPN tile, airplane mode and overlay icons are still open).
+
 **v0.10.0** (confirmed, all tests passed on the real desktop): tiles are in `Tile.qml` (that step looked right on the desktop) and
 now draw their own background: accent color when on, split arrow half, theme colors only. Panel,
 slider and lists are still Plasma-themed. Plasma's panel is kept on purpose (NoBackground loses
 corners/shadow/blur).
 
-**v0.9.1** (NOT yet confirmed): Wi-Fi list sorted by signal bars, connected network first.
+**v0.9.1** (confirmed): Wi-Fi list sorted by signal bars, connected network first.
 
 **v0.9.0** (confirmed): Wi-Fi tile (on/off, network list, connect/disconnect). NetworkManagerQt
 (`sudo dnf install 'cmake(KF6NetworkManagerQt)'`). New networks: empty profile + access point, so NM picks
@@ -123,8 +127,8 @@ icon beside volume. Test: `tests/fake_power.py`.
 VPN tile: deferred, still on the roadmap (user uses a VPN, not on the desktop right now). User plans to
 install on a laptop when finished; battery and brightness can be tested there.
 
-**v0.14.0** (confirmed on desktop: stays hidden; real battery reading still needs the laptop): battery icon and percent in the panel button, only when UPower reports a
-laptop battery. Desktop can only confirm it stays hidden; check the real thing on the laptop.
+**v0.14.0** (confirmed: hidden on desktop, reads the battery on the laptop): battery icon and percent in the panel button, only when UPower reports a
+laptop battery.
 Test: `tests/fake_upower.py`.
 
 **v0.15.0** (confirmed): one brightness slider per screen, via PowerDevil's
