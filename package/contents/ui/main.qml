@@ -116,11 +116,11 @@ PlasmoidItem {
 
         QuickSettings {}
 
-        PlasmaCore.Dialog {
+        PlasmaCore.AppletPopup {
             id: overflow
             visualParent: chevron
-            location: Plasmoid.location
-            type: PlasmaCore.Dialog.PopupMenu
+            popupDirection: Plasmoid.location === PlasmaCore.Types.TopEdge ? Qt.BottomEdge : Qt.TopEdge
+            margin: 12
             hideOnWindowDeactivate: !root.dragging // closing mid-drag would lose the target
 
             // Size comes from the hidden-icon count, not from the contents, so it
@@ -133,8 +133,8 @@ PlasmoidItem {
                 readonly property int fixedWidth: 156
                 readonly property int fixedHeight: rows * 34 + 6
 
-                width: fixedWidth
-                height: fixedHeight
+                Layout.preferredWidth: fixedWidth
+                Layout.preferredHeight: fixedHeight
                 Layout.minimumWidth: fixedWidth
                 Layout.maximumWidth: fixedWidth
                 Layout.minimumHeight: fixedHeight

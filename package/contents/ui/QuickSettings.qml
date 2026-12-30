@@ -113,11 +113,12 @@ PlasmaComponents.ToolButton {
         onTriggered: wifi.scan()
     }
 
-    PlasmaCore.Dialog {
+    // Plasma's own popup window: `margin` is the floating gap from the panel and screen edges.
+    PlasmaCore.AppletPopup {
         id: panel
         visualParent: button
-        location: Plasmoid.location
-        type: PlasmaCore.Dialog.PopupMenu
+        popupDirection: Plasmoid.location === PlasmaCore.Types.TopEdge ? Qt.BottomEdge : Qt.TopEdge
+        margin: 12
         hideOnWindowDeactivate: true
         onVisibleChanged: if (!visible) {
             button.showOutputs = false
@@ -129,12 +130,12 @@ PlasmaComponents.ToolButton {
         }
 
         mainItem: Item {
-            // The Dialog writes to width/height itself, so never bind the limits to them:
+            // The popup writes to width/height itself, so never bind the limits to them:
             // they would lock at the tallest size and the panel could not shrink.
             readonly property int wantedHeight: content.implicitHeight + 24
-            width: 360
-            height: wantedHeight
             Layout.minimumWidth: 360
+            Layout.preferredWidth: 360
+            Layout.preferredHeight: wantedHeight
             Layout.maximumWidth: 360
             Layout.minimumHeight: wantedHeight
             Layout.maximumHeight: wantedHeight
