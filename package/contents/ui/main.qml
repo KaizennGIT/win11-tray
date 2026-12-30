@@ -95,8 +95,9 @@ PlasmoidItem {
                 implicitHeight: 16
                 Kirigami.Icon {
                     anchors.centerIn: parent
-                    width: 16
-                    height: 16
+                    width: 14
+                    height: 14
+                    roundToIconSize: false
                     source: Plasmoid.location === PlasmaCore.Types.TopEdge ? "arrow-down" : "arrow-up"
                     rotation: overflow.visible ? 180 : 0
                     Behavior on rotation {
@@ -149,7 +150,7 @@ PlasmoidItem {
                 readonly property int columns: Math.max(1, Math.min(count, 5))
                 readonly property int rows: Math.max(1, Math.ceil(count / 5))
                 readonly property int fixedWidth: count === 0 ? 180 : columns * 42 + 6
-                readonly property int fixedHeight: count === 0 ? 48 : rows * 42 + 6
+                readonly property int fixedHeight: count === 0 ? 48 : rows * 38 + 6
 
                 Layout.preferredWidth: fixedWidth
                 Layout.preferredHeight: fixedHeight

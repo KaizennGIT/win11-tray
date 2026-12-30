@@ -18,8 +18,8 @@ ColumnLayout {
     signal toggled()
     signal arrowClicked()
 
-    Layout.preferredWidth: 108
-    Layout.maximumWidth: 108
+    Layout.preferredWidth: 116
+    Layout.maximumWidth: 116
 
     // One half of the tile. Drawn here because the Plasma theme's buttons can't be restyled.
     // Colors come from the theme, so light, dark and accent color follow along.
@@ -29,7 +29,7 @@ ColumnLayout {
         property bool rightEnd: true
         readonly property color ink: tile.checked ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
 
-        Layout.preferredHeight: 48
+        Layout.preferredHeight: 56
         hoverEnabled: true
         opacity: enabled ? 1 : 0.4
 
@@ -48,8 +48,9 @@ ColumnLayout {
         contentItem: Item {
             Kirigami.Icon {
                 anchors.centerIn: parent
-                width: Kirigami.Units.iconSizes.smallMedium
+                width: half.leftEnd ? 24 : 22 // main icon grows with the tile, arrow doesn't
                 height: width
+                roundToIconSize: false
                 source: half.icon.name
                 isMask: true // one flat color; Breeze's icons here are single-shape
                 color: half.ink

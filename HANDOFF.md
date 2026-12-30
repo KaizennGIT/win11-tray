@@ -11,9 +11,12 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**Current:** v0.15.0 confirmed on desktop and laptop. Laptop setup: `INSTALL.md`.
-**v0.16.0** (NOT yet tested on real Plasma): both popups are now `PlasmaCore.AppletPopup` with
-`margin: 12` (floating). Flyout is as wide as its icons (max 5 per row), 40 px cells, 22 px icons.
+**Current:** v0.16.0 confirmed on the real desktop and pushed. Laptop setup: `INSTALL.md`.
+**v0.16.1** (confirmed): icon sizes: panel icons and arrow 16 -> 14 px,
+flyout 22 -> 17 px, Quick Settings button 16 -> 24 px (Breeze art has padding).
+Tiles 108x48 -> 116x56, tile icons 22 -> 24 px, popup 360 -> 384 px wide.
+**v0.16.0** (confirmed): both popups are now `PlasmaCore.AppletPopup` with
+`margin: 12` (floating). Flyout is as wide as its icons (max 5 per row), 40 px cells.
 The `^` arrow flips while the flyout is open.
 **Next, v0.17.0:** Windows-style insertion line while dragging (icons stay put), as a setting with
 a settings page, default on; old live shuffle as the other option. Pin/unpin badge beside the line

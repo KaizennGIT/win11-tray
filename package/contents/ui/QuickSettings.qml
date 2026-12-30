@@ -25,20 +25,23 @@ PlasmaComponents.ToolButton {
     contentItem: RowLayout {
         spacing: 8
         Kirigami.Icon {
-            implicitWidth: 16
-            implicitHeight: 16
+            Layout.preferredWidth: 24
+            Layout.preferredHeight: 24
+            roundToIconSize: false
             source: wifi.icon
         }
         Kirigami.Icon {
-            implicitWidth: 16
-            implicitHeight: 16
+            Layout.preferredWidth: 24
+            Layout.preferredHeight: 24
+            roundToIconSize: false
             source: button.volumeIcon
         }
         // Laptops only: hidden items take no space in a layout.
         Kirigami.Icon {
             visible: battery.present
-            implicitWidth: 16
-            implicitHeight: 16
+            Layout.preferredWidth: 24
+            Layout.preferredHeight: 24
+            roundToIconSize: false
             source: battery.icon
         }
         PlasmaComponents.Label {
@@ -133,10 +136,10 @@ PlasmaComponents.ToolButton {
             // The popup writes to width/height itself, so never bind the limits to them:
             // they would lock at the tallest size and the panel could not shrink.
             readonly property int wantedHeight: content.implicitHeight + 24
-            Layout.minimumWidth: 360
-            Layout.preferredWidth: 360
+            Layout.minimumWidth: 384
+            Layout.preferredWidth: 384
             Layout.preferredHeight: wantedHeight
-            Layout.maximumWidth: 360
+            Layout.maximumWidth: 384
             Layout.minimumHeight: wantedHeight
             Layout.maximumHeight: wantedHeight
 
