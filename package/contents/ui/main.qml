@@ -66,11 +66,11 @@ PlasmoidItem {
         return Plasmoid.configuration.hiddenIds.indexOf(id) >= 0;
     }
 
-    // before = row of the icon dropped on, or -1. Moves within one side already happened live.
-    function dropIcon(id, hide, before) {
+    // at = model row to insert before (the row count means the end), or -1 to keep its slot.
+    function dropIcon(id, hide, at) {
         const from = trayModel.rowOf(id);
-        if (before >= 0 && inFlyout(id) !== hide)
-            trayModel.move(from, from < before ? before - 1 : before);
+        if (at >= 0)
+            trayModel.move(from, from < at ? at - 1 : at);
         setHidden(id, hide);
     }
 
@@ -161,12 +161,13 @@ PlasmoidItem {
 
                 // Empty flyout space; the icons' own drop areas sit on top of this.
                 DropArea {
+                    id: emptySpace
                     anchors.fill: parent
                     keys: ["application/x-win11tray"]
                     onDropped: drop => {
                         const id = root.dragId();
                         if (id)
-                            root.dropIcon(id, true, -1);
+                            root.dropIcon(id, true, root.trayModel.rowCount());
                     }
                 }
 
@@ -183,6 +184,17 @@ PlasmoidItem {
                             inOverflow: true
                         }
                     }
+                }
+                // Over empty space the icon goes to the end: line after the last one.
+                Rectangle {
+                    objectName: "insertLine"
+                    visible: emptySpace.containsDrag && flyout.count > 0
+                    x: 2 + ((flyout.count - 1) % 5 + 1) * 42
+                    y: 11 + (flyout.rows - 1) * 38
+                    width: 2
+                    height: 22
+                    radius: 1
+                    color: Kirigami.Theme.highlightColor
                 }
                 PlasmaComponents.Label {
                     anchors.fill: parent

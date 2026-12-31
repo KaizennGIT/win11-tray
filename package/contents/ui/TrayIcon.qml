@@ -84,31 +84,29 @@ PlasmaCore.ToolTipArea {
             }
         }
     }
+    // Nothing moves until the drop; the line shows where the icon will land.
     DropArea {
         id: target
         anchors.fill: parent
+        anchors.margins: -1 // covers the 2 px gaps between icons
         keys: ["application/x-win11tray"]
-        // Same side: shuffle live. Other side: outline the slot and move on drop.
-        property bool fromOtherSide: false
-        onEntered: drag => {
-            const id = cell.shell.dragId();
-            fromOtherSide = id !== "" && cell.shell.inFlyout(id) !== cell.inOverflow;
-            if (id && !fromOtherSide)
-                cell.tray.move(cell.tray.rowOf(id), cell.index);
-        }
-        onExited: fromOtherSide = false
+        property bool after: false // pointer is over the right half
+        onEntered: drag => after = drag.x > width / 2
+        onPositionChanged: drag => after = drag.x > width / 2
         onDropped: drop => {
-            fromOtherSide = false;
             const id = cell.shell.dragId();
             if (id)
-                cell.shell.dropIcon(id, cell.inOverflow, cell.index);
+                cell.shell.dropIcon(id, cell.inOverflow, cell.index + (drop.x > width / 2 ? 1 : 0));
         }
     }
     Rectangle {
-        anchors.fill: parent
-        radius: 4
-        color: "transparent"
-        border.color: Kirigami.Theme.textColor
-        visible: target.containsDrag && target.fromOtherSide
+        objectName: "insertLine"
+        visible: target.containsDrag
+        x: target.after ? cell.width : -2 // middle of the gap on that side
+        anchors.verticalCenter: parent.verticalCenter
+        width: 2
+        height: cell.inOverflow ? 22 : 18
+        radius: 1
+        color: Kirigami.Theme.highlightColor
     }
 }

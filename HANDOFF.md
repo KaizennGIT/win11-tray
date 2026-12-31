@@ -11,16 +11,19 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**Current:** v0.16.0 confirmed on the real desktop and pushed. Laptop setup: `INSTALL.md`.
+**Current:** v0.16.1 confirmed and pushed. v0.17.0 delivered, NOT yet tested on the real desktop.
+Laptop setup: `INSTALL.md`.
+**v0.17.0**: insertion line while dragging; icons stay put until the drop. Replaces live shuffle
+(decided: no toggle, no settings page). Drop areas cover the 2 px gaps. Dropping on empty flyout space
+puts the icon at the end; dropping on `^` keeps its old slot. QML only, no rebuild.
 **v0.16.1** (confirmed): icon sizes: panel icons and arrow 16 -> 14 px,
 flyout 22 -> 17 px, Quick Settings button 16 -> 24 px (Breeze art has padding).
 Tiles 108x48 -> 116x56, tile icons 22 -> 24 px, popup 360 -> 384 px wide.
 **v0.16.0** (confirmed): both popups are now `PlasmaCore.AppletPopup` with
 `margin: 12` (floating). Flyout is as wide as its icons (max 5 per row), 40 px cells.
 The `^` arrow flips while the flyout is open.
-**Next, v0.17.0:** Windows-style insertion line while dragging (icons stay put), as a setting with
-a settings page, default on; old live shuffle as the other option. Pin/unpin badge beside the line
-when dragging between panel and flyout (don't try to change the drag cursor mid-drag).
+**Next, v0.17.1:** pin/unpin badge beside the line when dragging between panel and flyout (don't try
+to change the drag cursor mid-drag).
 **Later:** VPN tile, airplane mode, overlay icons. Notifications live in the stock tray, so removing
 it would likely lose popups unless the Notifications widget is added to the panel.
 
@@ -89,10 +92,9 @@ never Microsoft's fonts or icon files.
 ## How we test
 I (Claude) usually can't run Plasma. Always say what is untested. Two checks exist:
 1. `dbus-run-session python3 tests/fake_tray.py`: C++ model, ordering, closed-app merge (prints PASS).
-2. A throwaway end-to-end harness (NOT in the repo): Xvfb + stand-in Plasma QML modules + xdotool
-   doing real mouse drags between two windows (Qt 6.4, X11). Found 5 real Qt crashes/bugs this way.
-   Ask Claude to rebuild it, or to add it to `tests/e2e/`, if needed. It can't prove Wayland/Plasma
-   behavior, so the user confirms on the real desktop.
+2. `dbus-run-session xvfb-run -a python3 tests/e2e/drag.py`: real mouse drags on the panel and flyout
+   QML with stand-in Plasma modules (X11, Qt 6.4). QuickSettings is stubbed out. It can't prove
+   Wayland/Plasma behavior, so the user confirms on the real desktop.
 Delivery: Claude hands over a `git apply` patch against the pushed repo; user applies, builds,
 tests, commits, pushes.
 
