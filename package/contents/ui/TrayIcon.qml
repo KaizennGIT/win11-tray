@@ -109,4 +109,10 @@ PlasmaCore.ToolTipArea {
         radius: 1
         color: Kirigami.Theme.highlightColor
     }
+    // Inside the cell, on the icon side of the line: nothing clips it or paints over it.
+    PinBadge {
+        visible: target.containsDrag && cell.shell.willMove(cell.inOverflow)
+        unpin: cell.inOverflow
+        x: target.after ? cell.width - width : 0
+    }
 }

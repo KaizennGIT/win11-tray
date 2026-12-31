@@ -105,6 +105,12 @@ def row(flyout):
     boxes = [(b["y"], b["x"], a) for a, b in state["icons"].items() if b["flyout"] == flyout]
     return "".join(a for _, _, a in sorted(boxes))
 
+def badges():
+    return ["unpin" if b["unpin"] else "pin" for b in state["badges"]]
+
+def inside(box):
+    return all(box["x"] <= b["x"] and b["x"] + b["w"] <= box["x"] + box["w"] for b in state["badges"])
+
 failed = []
 def check(name, got, want):
     print(("ok   " if got == want else "FAIL ") + name + ("" if got == want else f": got {got!r}, want {want!r}"))
@@ -119,6 +125,7 @@ def scenarios():
     check("icons stay put mid-drag", row(False), APPS)
     c = state["icons"]["c"]
     check("line after c", [l["x"] for l in state["lines"]], [c["x"] + c["w"]])
+    check("same area, no badge", badges(), [])
     release()
     check("drop after c", row(False), "bcadefg")
     check("line gone", state["lines"], [])
@@ -138,21 +145,35 @@ def scenarios():
     release()
     check("drop in the gap", row(False), "edbcafg")
 
-    drag("a", *chevron())
+    press("a"); hover(*chevron())
+    check("panel icon on ^: unpin badge", badges(), ["unpin"])
+    release()
     check("drop on ^ hides", (row(False), row(True)), ("edbcfg", "a"))
     drag("e", *chevron())
     check("second hide keeps old slots", (row(False), row(True)), ("dbcfg", "ea"))
 
-    drag("d", *point("a", "left"))
+    press("e"); hover(*chevron())
+    check("flyout icon on ^: pin badge", badges(), ["pin"])
+    release()
+    check("drop on ^ pins, old slot", (row(False), row(True)), ("edbcfg", "a"))
+    drag("e", *chevron())
+    press("d"); hover(*point("a", "left"))
+    check("panel to flyout: unpin badge", badges(), ["unpin"])
+    check("badge stays inside the cell", inside(state["icons"]["a"]), True)
+    release()
     check("panel to flyout", (row(False), row(True)), ("bcfg", "eda"))
     drag("a", *point("e", "left"))
     check("reorder in flyout", row(True), "aed")
-    drag("d", *point("b", "right"))
+    press("d"); hover(*point("b", "right"))
+    check("flyout to panel: pin badge", badges(), ["pin"])
+    check("badge stays inside the cell", inside(state["icons"]["b"]), True)
+    release()
     check("flyout to panel", (row(False), row(True)), ("bdcfg", "ae"))
 
     press("b"); p = state["popup"]
     hover(p["x"] + 1, p["y"] + 20)
     check("line in empty space", len(state["lines"]), 1)
+    check("empty space: unpin badge", badges(), ["unpin"])
     release()
     check("empty space goes to end", (row(False), row(True)), ("dcfg", "aeb"))
 
@@ -162,6 +183,7 @@ def scenarios():
     press("a"); p = state["popup"]
     hover(p["x"] + 150, p["y"] + 56)
     last = state["icons"]["d"]
+    check("flyout icon in empty space: no badge", badges(), [])
     check("line after last on row 2", [(l["x"], l["y"]) for l in state["lines"]], [(last["x"] + last["w"], last["y"] + 7)])
     release()
     check("empty cell goes to end", row(True), "ebfcda")
@@ -172,6 +194,12 @@ def scenarios():
     release()
     check("app quits mid-drag, no crash", (app.poll(), row(False), row(True)), (None, "", "ebfcda"))
     check("order saved", "".join(a for a in state["saved"] if a != "g"), "ebfcda")
+
+    press("e"); hover(*chevron())
+    check("empty panel, flyout icon on ^: pin badge still shows", badges(), ["pin"])
+    release()
+    check("drop on ^ brings it back", row(False), "e")
+    check("badge gone", state["badges"], [])
 
 def run():
     try:

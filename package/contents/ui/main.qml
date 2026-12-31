@@ -66,6 +66,11 @@ PlasmoidItem {
         return Plasmoid.configuration.hiddenIds.indexOf(id) >= 0;
     }
 
+    // Would dropping the dragged icon there move it to the other area?
+    function willMove(hide) {
+        return dragging && inFlyout(draggedId) !== hide;
+    }
+
     // at = model row to insert before (the row count means the end), or -1 to keep its slot.
     function dropIcon(id, hide, at) {
         const from = trayModel.rowOf(id);
@@ -106,9 +111,9 @@ PlasmoidItem {
                 }
             }
 
-            // Drag over ^ opens the flyout; dropping on ^ hides. With nothing left on
-            // the taskbar it is the only target there, so then it brings an icon back.
+            // Drag over ^ opens the flyout; dropping on ^ moves the icon to the other area.
             DropArea {
+                id: chevronDrop
                 anchors.fill: parent
                 keys: ["application/x-win11tray"]
                 onEntered: drag => {
@@ -118,8 +123,14 @@ PlasmoidItem {
                 onDropped: drop => {
                     const id = root.dragId();
                     if (id)
-                        root.dropIcon(id, !(root.inFlyout(id) && flyout.count === root.trayModel.appIds.length), -1);
+                        root.dropIcon(id, !root.inFlyout(id), -1);
                 }
+            }
+            PinBadge {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                visible: chevronDrop.containsDrag && root.dragging
+                unpin: !root.inFlyout(root.draggedId)
             }
         }
 
@@ -187,6 +198,7 @@ PlasmoidItem {
                 }
                 // Over empty space the icon goes to the end: line after the last one.
                 Rectangle {
+                    id: endLine
                     objectName: "insertLine"
                     visible: emptySpace.containsDrag && flyout.count > 0
                     x: 2 + ((flyout.count - 1) % 5 + 1) * 42
@@ -195,6 +207,12 @@ PlasmoidItem {
                     height: 22
                     radius: 1
                     color: Kirigami.Theme.highlightColor
+                }
+                PinBadge {
+                    visible: endLine.visible && root.willMove(true)
+                    unpin: true
+                    x: endLine.x - width
+                    y: 4 + (flyout.rows - 1) * 38
                 }
                 PlasmaComponents.Label {
                     anchors.fill: parent

@@ -11,9 +11,14 @@ tone, flag problems BEFORE building. If debugging goes in circles: stop, diagnos
 **Out of scope:** clock, calendar, notifications.
 
 ## Status
-**Current:** v0.16.1 confirmed and pushed. v0.17.0 delivered, NOT yet tested on the real desktop.
+**Current:** v0.16.1 confirmed and pushed. v0.17.0 confirmed. v0.17.1 delivered, NOT yet tested on the real desktop.
 Laptop setup: `INSTALL.md`.
-**v0.17.0**: insertion line while dragging; icons stay put until the drop. Replaces live shuffle
+**v0.17.1**: pin/unpin badge (`PinBadge.qml`) during a drag, only when the drop would move the icon
+between panel and flyout. Sits inside the hovered icon's cell (or on `^`, or left of the end line).
+An empty flyout shows none. QML only, no rebuild.
+Dropping on `^` now moves the icon to the other area: panel icon hides, flyout icon gets pinned
+(old slot either way). That change is v0.17.2.
+**v0.17.0** (confirmed): insertion line while dragging; icons stay put until the drop. Replaces live shuffle
 (decided: no toggle, no settings page). Drop areas cover the 2 px gaps. Dropping on empty flyout space
 puts the icon at the end; dropping on `^` keeps its old slot. QML only, no rebuild.
 **v0.16.1** (confirmed): icon sizes: panel icons and arrow 16 -> 14 px,
@@ -22,9 +27,7 @@ Tiles 108x48 -> 116x56, tile icons 22 -> 24 px, popup 360 -> 384 px wide.
 **v0.16.0** (confirmed): both popups are now `PlasmaCore.AppletPopup` with
 `margin: 12` (floating). Flyout is as wide as its icons (max 5 per row), 40 px cells.
 The `^` arrow flips while the flyout is open.
-**Next, v0.17.1:** pin/unpin badge beside the line when dragging between panel and flyout (don't try
-to change the drag cursor mid-drag).
-**Later:** VPN tile, airplane mode, overlay icons. Notifications live in the stock tray, so removing
+**Next:** VPN tile, airplane mode, overlay icons. Notifications live in the stock tray, so removing
 it would likely lose popups unless the Notifications widget is added to the panel.
 
 **v0.10.0** (confirmed, all tests passed on the real desktop): tiles are in `Tile.qml` (that step looked right on the desktop) and
@@ -81,7 +84,7 @@ tiles, custom layout, drag to reorder tiles.
   - Decided: volume via **PulseAudioQt** (talks to Fedora's PipeWire through its Pulse layer; it is
     what KDE's own volume applet uses). Don't go native PipeWire.
   - Plan: build the floating panel shell + ONE working tile (volume slider) first, so window placement
-    on Wayland is proven before adding tiles. Use PlasmaCore.Dialog like the `^` flyout does.
+    on Wayland is proven before adding tiles. Popups use `PlasmaCore.AppletPopup` (since v0.16.0).
 **Look:** Fluent style, rounded corners, translucency, shadows, animations, light/dark/system themes,
 accent colors, opacity, icon size, spacing, compact mode. Use Fluent UI System Icons (open source),
 never Microsoft's fonts or icon files.

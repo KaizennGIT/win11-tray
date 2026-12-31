@@ -22,6 +22,8 @@ Window {
             state.chevron = box;
         if (item.objectName === "insertLine")
             state.lines.push(box);
+        if (item.objectName === "pinBadge")
+            state.badges.push(Object.assign({ unpin: item.unpin }, box));
         for (let i = 0; i < item.children.length; ++i)
             walk(item.children[i], state);
     }
@@ -31,7 +33,7 @@ Window {
         running: true
         repeat: true
         onTriggered: {
-            const state = { icons: {}, lines: [], hidden: Array.from(Plasmoid.configuration.hiddenIds),
+            const state = { icons: {}, lines: [], badges: [], hidden: Array.from(Plasmoid.configuration.hiddenIds),
                             saved: Array.from(Plasmoid.configuration.itemOrder) };
             walk(applet.item.representation, state);
             const popup = Plasmoid.popup;
